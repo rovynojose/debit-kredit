@@ -127,7 +127,7 @@
     <!-- KONTEN UTAMA -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-      <!-- BAR INFO ANGGOTA AKTIF, FILTER PERIODE & EKSPOR -->
+      <!-- BAR INFO ANGGOTA AKTIF, FILTER RENTANG TANGGAL & EKSPOR -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm print-card">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -147,12 +147,22 @@
             <label for="reportPeriodType" class="sr-only">Periode Laporan</label>
             <select id="reportPeriodType"
               class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:border-sky-500 focus:outline-none cursor-pointer">
-              <option value="ALL">Semua Waktu</option>
-              <option value="DAILY">Harian</option>
               <option value="RANGE">Rentang Tanggal</option>
+              <option value="DAILY">Harian</option>
+              <option value="WEEKLY">Mingguan (7 Hari)</option>
               <option value="MONTHLY">Bulanan</option>
               <option value="YEARLY">Tahunan</option>
+              <option value="ALL">Semua Waktu</option>
             </select>
+          </div>
+
+          <!-- INPUT RENTANG TANGGAL (CUSTOM) -->
+          <div id="periodRangeWrap" class="flex flex-wrap items-center gap-1.5">
+            <input id="filterStartDate" type="date" title="Tanggal Mulai"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
+            <span class="text-xs font-semibold text-slate-400">s/d</span>
+            <input id="filterEndDate" type="date" title="Tanggal Akhir"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
           </div>
 
           <!-- INPUT HARIAN -->
@@ -161,13 +171,11 @@
               class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
           </div>
 
-          <!-- INPUT RENTANG TANGGAL (CUSTOM) -->
-          <div id="periodRangeWrap" class="hidden flex flex-wrap items-center gap-1.5">
-            <input id="filterStartDate" type="date" title="Tanggal Mulai"
-              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
-            <span class="text-xs font-semibold text-slate-400">s/d</span>
-            <input id="filterEndDate" type="date" title="Tanggal Akhir"
-              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
+          <!-- INPUT MINGGUAN -->
+          <div id="periodWeeklyWrap" class="hidden flex items-center gap-1.5">
+            <span class="text-xs text-slate-500">Mulai:</span>
+            <input id="filterWeekStart" type="date" title="Tanggal Awal Minggu"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
           </div>
 
           <!-- INPUT BULANAN -->
@@ -183,8 +191,8 @@
             </select>
           </div>
 
-          <button id="resetPeriodBtn" onclick="resetFilters()" class="hidden rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Reset Periode
+          <button id="showAllPeriodBtn" onclick="showAllTimePeriod()" class="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Semua Waktu
           </button>
 
           <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-semibold transition shadow-sm">
@@ -228,10 +236,11 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm print-card">
           <div class="flex items-center justify-between gap-1">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sisa Anggaran</p>
-            <span id="budgetPercentBadge" class="text-xs font-bold text-sky-600 tabular-nums">0%</span>
+            <span id="budgetModePill" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300">Bulanan</span>
           </div>
           <p id="kpiBudgetRemain" class="text-lg xl:text-xl font-bold text-sky-600 dark:text-sky-400 tabular-nums mt-2 break-words">Rp 0</p>
-          <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+          <p id="kpiBudgetSub" class="text-[11px] text-slate-400 mt-1 truncate">Batas: Rp 0 (0% terpakai)</p>
+          <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full mt-2 overflow-hidden">
             <div id="budgetBar" class="bg-sky-600 h-full rounded-full transition-all" style="width: 0%"></div>
           </div>
         </div>
@@ -241,8 +250,8 @@
       <div id="memberSummarySection" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden print-card">
         <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div>
-            <h3 class="text-base font-bold">Rekap Keuangan per Anggota</h3>
-            <p class="text-xs text-slate-500">Ringkasan Debit, Kredit, Saldo Kas, Saldo Tabungan, dan Sisa Anggaran masing-masing anggota</p>
+            <h3 class="text-base font-bold">Rekap Keuangan & Anggaran per Anggota</h3>
+            <p class="text-xs text-slate-500">Ringkasan skema gaji/anggaran (Harian/Mingguan/Bulanan), Debit, Kredit, Saldo Kas, Tabungan, dan Sisa Anggaran pada periode terpilih</p>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -250,6 +259,7 @@
             <thead>
               <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th class="py-3 px-4">Nama Anggota</th>
+                <th class="py-3 px-4">Skema Anggaran</th>
                 <th class="py-3 px-4 text-right">Total Debit</th>
                 <th class="py-3 px-4 text-right">Total Kredit</th>
                 <th class="py-3 px-4 text-right">Saldo Kas</th>
@@ -322,7 +332,7 @@
 
             <div>
               <label for="txNote" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Keterangan</label>
-              <input id="txNote" type="text" placeholder="Contoh: Gaji bulanan, Bayar listrik, Belanja kantor"
+              <input id="txNote" type="text" placeholder="Contoh: Gaji harian, Gaji bulanan, Operasional"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none" />
             </div>
 
@@ -338,7 +348,7 @@
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm print-card flex flex-col">
             <div class="mb-3">
               <h3 class="text-sm font-bold">Arus Debit vs Kredit</h3>
-              <p class="text-xs text-slate-500">Perbandingan pemasukan & pengeluaran per bulan</p>
+              <p class="text-xs text-slate-500">Perbandingan pemasukan & pengeluaran pada periode terpilih</p>
             </div>
             <div class="relative flex-1 min-h-[250px] w-full">
               <canvas id="barChart"></canvas>
@@ -497,7 +507,7 @@
         <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold">Riwayat Transaksi (Debit & Kredit)</h3>
-            <p id="txTableSubtitle" class="text-xs text-slate-500">Menampilkan semua transaksi tercatat</p>
+            <p id="txTableSubtitle" class="text-xs text-slate-500">Menampilkan transaksi sesuai periode terpilih</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <select id="filterType" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium">
@@ -560,12 +570,25 @@
           <input id="newMemberName" type="text" required placeholder="Contoh: Rovy, Pasangan, Kas Operasional"
             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none" />
         </div>
-        <div>
-          <label for="newMemberBudget" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-            Batas Anggaran Bulanan (Rp) <span class="text-rose-500 font-bold">*</span>
-          </label>
-          <input id="newMemberBudget" type="text" inputmode="numeric" required placeholder="5.000.000"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold tabular-nums focus:border-sky-500 focus:outline-none" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="newMemberBudgetPeriod" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Skema Gaji / Anggaran <span class="text-rose-500 font-bold">*</span>
+            </label>
+            <select id="newMemberBudgetPeriod" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold focus:border-sky-500 focus:outline-none">
+              <option value="daily">Harian (Per Hari)</option>
+              <option value="weekly">Mingguan (Per Minggu)</option>
+              <option value="monthly" selected>Bulanan (Per Bulan)</option>
+            </select>
+          </div>
+          <div>
+            <label for="newMemberBudget" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Nominal Gaji / Batas (Rp) <span class="text-rose-500 font-bold">*</span>
+            </label>
+            <input id="newMemberBudget" type="text" inputmode="numeric" required placeholder="5.000.000"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold tabular-nums focus:border-sky-500 focus:outline-none" />
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('addMemberModal')" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold">Batal</button>
@@ -685,27 +708,39 @@
 
   <!-- MODAL PENGATURAN -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 no-print">
-    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl space-y-5">
+    <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl space-y-5">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Pengaturan</h3>
         <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
 
       <div class="space-y-3">
-        <div>
-          <label for="setWorkspaceName" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-            Nama Aplikasi / Perusahaan <span class="text-rose-500 font-bold">*</span>
-          </label>
-          <input id="setWorkspaceName" type="text" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="setWorkspaceName" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Nama Aplikasi / Perusahaan <span class="text-rose-500 font-bold">*</span>
+            </label>
+            <input id="setWorkspaceName" type="text" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+          </div>
           <div>
             <label for="setTheme" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tema Tampilan</label>
             <select id="setTheme" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
               <option value="light">Terang</option>
               <option value="dark">Gelap</option>
               <option value="system">Otomatis (Sistem)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="setDefaultBudgetPeriod" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Skema Anggaran Default
+            </label>
+            <select id="setDefaultBudgetPeriod" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="daily">Harian</option>
+              <option value="weekly">Mingguan</option>
+              <option value="monthly">Bulanan</option>
             </select>
           </div>
           <div>
@@ -718,10 +753,10 @@
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Kelola Anggota (Ganti Nama, Anggaran & Hapus)</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Kelola Anggota (Ganti Nama, Skema Gaji/Anggaran & Hapus)</label>
             <button type="button" onclick="closeModal('settingsModal'); openAddMemberModal();" class="text-[11px] font-semibold text-sky-600 hover:underline">+ Tambah Anggota</button>
           </div>
-          <div id="memberSettingsList" class="space-y-2 max-h-48 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl p-2.5"></div>
+          <div id="memberSettingsList" class="space-y-2 max-h-56 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl p-2.5"></div>
         </div>
 
         <div>
@@ -770,18 +805,64 @@
     let appState = {
       workspaceName: 'Debit Kredit',
       theme: 'light',
+      defaultBudgetPeriod: 'monthly',
       defaultBudget: 5000000,
       members: ['Utama'],
       deletedMembers: [],
       memberBudgets: { 'Utama': 5000000 },
+      memberBudgetConfigs: { 'Utama': { period: 'monthly', amount: 5000000 } },
       wishlistMeta: {},
       activeMember: 'ALL',
       categories: ['Gaji & Pendapatan', 'Operasional', 'Konsumsi', 'Transportasi', 'Tagihan & Utilitas', 'Kesehatan', 'Pendidikan', 'Investasi', 'Tabungan', 'Lainnya']
     };
 
+    const PERIOD_LABELS = {
+      daily: 'Harian',
+      weekly: 'Mingguan',
+      monthly: 'Bulanan'
+    };
+
     const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
     const parseNum = (str) => Number(String(str || '').replace(/[^\d]/g, '')) || 0;
     const escAttr = (str) => String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
+
+    function parseLocalDate(ymd) {
+      const parts = String(ymd || '').split('-').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function toYmd(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysYmd(ymd, daysToAdd) {
+      const dt = parseLocalDate(ymd);
+      if (!dt) return ymd;
+      dt.setDate(dt.getDate() + daysToAdd);
+      return toYmd(dt);
+    }
+
+    function diffDaysInclusive(startYmd, endYmd) {
+      const s = parseLocalDate(startYmd);
+      const e = parseLocalDate(endYmd);
+      if (!s || !e || e < s) return 1;
+      const msPerDay = 24 * 60 * 60 * 1000;
+      return Math.round((e - s) / msPerDay) + 1;
+    }
+
+    function isExactFullCalendarMonth(startYmd, endYmd) {
+      const s = parseLocalDate(startYmd);
+      const e = parseLocalDate(endYmd);
+      if (!s || !e) return false;
+      if (s.getFullYear() !== e.getFullYear() || s.getMonth() !== e.getMonth()) return false;
+      if (s.getDate() !== 1) return false;
+      const lastDay = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate();
+      return e.getDate() === lastDay;
+    }
 
     function formatDateIndo(dateStr) {
       if (!dateStr) return '-';
@@ -810,6 +891,76 @@
       const hh = String(now.getHours()).padStart(2, '0');
       const min = String(now.getMinutes()).padStart(2, '0');
       return `${dd} ${mmm} ${yyyy}, ${hh}:${min}`;
+    }
+
+    function getMemberBudgetConfig(memberName) {
+      appState.memberBudgetConfigs = appState.memberBudgetConfigs || {};
+      const cfg = appState.memberBudgetConfigs[memberName];
+      if (cfg && typeof cfg === 'object') {
+        return {
+          period: ['daily', 'weekly', 'monthly'].includes(cfg.period) ? cfg.period : (appState.defaultBudgetPeriod || 'monthly'),
+          amount: Number(cfg.amount) || (appState.memberBudgets && Number(appState.memberBudgets[memberName])) || appState.defaultBudget || 0
+        };
+      }
+      const legacyVal = (appState.memberBudgets && Number(appState.memberBudgets[memberName])) || appState.defaultBudget || 0;
+      return {
+        period: appState.defaultBudgetPeriod || 'monthly',
+        amount: legacyVal
+      };
+    }
+
+    function computeBudgetForActivePeriod(memberName) {
+      const cfg = getMemberBudgetConfig(memberName);
+      const pType = document.getElementById('reportPeriodType').value;
+      const base = cfg.amount;
+
+      if (pType === 'DAILY') {
+        if (cfg.period === 'daily') return { limit: base, days: 1, cfg };
+        if (cfg.period === 'weekly') return { limit: Math.round(base / 7), days: 1, cfg };
+        return { limit: Math.round(base / 30), days: 1, cfg };
+      }
+
+      if (pType === 'WEEKLY') {
+        if (cfg.period === 'daily') return { limit: base * 7, days: 7, cfg };
+        if (cfg.period === 'weekly') return { limit: base, days: 7, cfg };
+        return { limit: Math.round((base / 30) * 7), days: 7, cfg };
+      }
+
+      if (pType === 'RANGE') {
+        const s = document.getElementById('filterStartDate').value;
+        const e = document.getElementById('filterEndDate').value;
+        if (s && e && e >= s) {
+          const days = diffDaysInclusive(s, e);
+          if (cfg.period === 'daily') return { limit: base * days, days, cfg };
+          if (cfg.period === 'weekly') return { limit: Math.round(base * (days / 7)), days, cfg };
+          if (isExactFullCalendarMonth(s, e)) return { limit: base, days, cfg };
+          return { limit: Math.round(base * (days / 30)), days, cfg };
+        }
+        return { limit: base, days: null, cfg };
+      }
+
+      if (pType === 'MONTHLY') {
+        const ym = document.getElementById('filterMonth').value;
+        let daysInMonth = 30;
+        if (ym) {
+          const [y, m] = ym.split('-').map(Number);
+          if (y && m) daysInMonth = new Date(y, m, 0).getDate();
+        }
+        if (cfg.period === 'daily') return { limit: base * daysInMonth, days: daysInMonth, cfg };
+        if (cfg.period === 'weekly') return { limit: Math.round(base * (daysInMonth / 7)), days: daysInMonth, cfg };
+        return { limit: base, days: daysInMonth, cfg };
+      }
+
+      if (pType === 'YEARLY') {
+        const y = parseInt(document.getElementById('filterYear').value, 10) || new Date().getFullYear();
+        const daysInYear = ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 366 : 365;
+        if (cfg.period === 'daily') return { limit: base * daysInYear, days: daysInYear, cfg };
+        if (cfg.period === 'weekly') return { limit: Math.round(base * (daysInYear / 7)), days: daysInYear, cfg };
+        return { limit: base * 12, days: daysInYear, cfg };
+      }
+
+      // ALL
+      return { limit: base, days: null, cfg };
     }
 
     function attachThousandFormatter(el) {
@@ -846,6 +997,9 @@
         if (!appState.wishlistMeta || typeof appState.wishlistMeta !== 'object') {
           appState.wishlistMeta = {};
         }
+        if (!appState.memberBudgetConfigs || typeof appState.memberBudgetConfigs !== 'object') {
+          appState.memberBudgetConfigs = {};
+        }
       } catch (e) {}
       applyTheme(appState.theme);
     }
@@ -854,7 +1008,7 @@
       localStorage.setItem('dk_app_state', JSON.stringify(appState));
     }
 
-    // KONTROL PERIODE PELAPORAN (SEMUA WAKTU / HARIAN / RENTANG / BULANAN / TAHUNAN)
+    // KONTROL PERIODE PELAPORAN (RENTANG TANGGAL / HARIAN / MINGGUAN / BULANAN / TAHUNAN / SEMUA WAKTU)
     function populateYearDropdown() {
       const yearSel = document.getElementById('filterYear');
       const currentVal = yearSel.value;
@@ -877,11 +1031,11 @@
 
     function syncPeriodInputsVisibility() {
       const pType = document.getElementById('reportPeriodType').value;
-      document.getElementById('periodDailyWrap').classList.toggle('hidden', pType !== 'DAILY');
       document.getElementById('periodRangeWrap').classList.toggle('hidden', pType !== 'RANGE');
+      document.getElementById('periodDailyWrap').classList.toggle('hidden', pType !== 'DAILY');
+      document.getElementById('periodWeeklyWrap').classList.toggle('hidden', pType !== 'WEEKLY');
       document.getElementById('periodMonthlyWrap').classList.toggle('hidden', pType !== 'MONTHLY');
       document.getElementById('periodYearlyWrap').classList.toggle('hidden', pType !== 'YEARLY');
-      document.getElementById('resetPeriodBtn').classList.toggle('hidden', pType === 'ALL');
     }
 
     function matchesSelectedPeriod(dateStr) {
@@ -891,6 +1045,12 @@
       if (pType === 'DAILY') {
         const dayVal = document.getElementById('filterDay').value;
         return !dayVal || d === dayVal;
+      }
+      if (pType === 'WEEKLY') {
+        const wStart = document.getElementById('filterWeekStart').value;
+        if (!wStart) return true;
+        const wEnd = addDaysYmd(wStart, 6);
+        return d >= wStart && d <= wEnd;
       }
       if (pType === 'RANGE') {
         const startVal = document.getElementById('filterStartDate').value;
@@ -919,27 +1079,29 @@
           fileSlug: dayVal ? `Harian_${dayVal}` : 'Harian'
         };
       }
+      if (pType === 'WEEKLY') {
+        const wStart = document.getElementById('filterWeekStart').value;
+        if (wStart) {
+          const wEnd = addDaysYmd(wStart, 6);
+          return {
+            label: `Mingguan (${formatDateIndo(wStart)} s/d ${formatDateIndo(wEnd)} • 7 Hari)`,
+            fileSlug: `Mingguan_${wStart}_sd_${wEnd}`
+          };
+        }
+        return { label: 'Mingguan', fileSlug: 'Mingguan' };
+      }
       if (pType === 'RANGE') {
         const s = document.getElementById('filterStartDate').value;
         const e = document.getElementById('filterEndDate').value;
         if (s && e) {
+          const days = e >= s ? diffDaysInclusive(s, e) : 0;
           return {
-            label: `Rentang Tanggal (${formatDateIndo(s)} s/d ${formatDateIndo(e)})`,
+            label: `Rentang Tanggal (${formatDateIndo(s)} s/d ${formatDateIndo(e)}${days ? ` • ${days} Hari` : ''})`,
             fileSlug: `Rentang_${s}_sd_${e}`
           };
         }
-        if (s) {
-          return {
-            label: `Mulai ${formatDateIndo(s)}`,
-            fileSlug: `Mulai_${s}`
-          };
-        }
-        if (e) {
-          return {
-            label: `Sampai ${formatDateIndo(e)}`,
-            fileSlug: `Sampai_${e}`
-          };
-        }
+        if (s) return { label: `Mulai ${formatDateIndo(s)}`, fileSlug: `Mulai_${s}` };
+        if (e) return { label: `Sampai ${formatDateIndo(e)}`, fileSlug: `Sampai_${e}` };
         return { label: 'Rentang Tanggal', fileSlug: 'Rentang_Tanggal' };
       }
       if (pType === 'MONTHLY') {
@@ -1032,8 +1194,10 @@
           wishlists = data.wishlists || [];
           if (data.settings && Object.keys(data.settings).length > 0) {
             const localMeta = appState.wishlistMeta || {};
+            const localBudgetCfgs = appState.memberBudgetConfigs || {};
             appState = { ...appState, ...data.settings };
             appState.wishlistMeta = { ...localMeta, ...(data.settings.wishlistMeta || {}) };
+            appState.memberBudgetConfigs = { ...localBudgetCfgs, ...(data.settings.memberBudgetConfigs || {}) };
           }
           if (!Array.isArray(appState.deletedMembers)) {
             appState.deletedMembers = [];
@@ -1131,6 +1295,7 @@
 
     function openAddMemberModal() {
       document.getElementById('newMemberName').value = '';
+      document.getElementById('newMemberBudgetPeriod').value = appState.defaultBudgetPeriod || 'monthly';
       document.getElementById('newMemberBudget').value = (appState.defaultBudget || 5000000).toLocaleString('id-ID');
       document.getElementById('addMemberModal').classList.remove('hidden');
     }
@@ -1140,6 +1305,7 @@
       if (!e.target.reportValidity()) return;
 
       const name = document.getElementById('newMemberName').value.trim();
+      const period = document.getElementById('newMemberBudgetPeriod').value || 'monthly';
       const budget = parseNum(document.getElementById('newMemberBudget').value);
       if (!name) {
         alert('Nama anggota (*) wajib diisi.');
@@ -1147,7 +1313,7 @@
         return;
       }
       if (!budget || budget <= 0) {
-        alert('Batas anggaran bulanan (*) wajib diisi dan lebih dari Rp 0.');
+        alert('Nominal gaji / batas anggaran (*) wajib diisi dan lebih dari Rp 0.');
         document.getElementById('newMemberBudget').focus();
         return;
       }
@@ -1158,6 +1324,8 @@
       appState.deletedMembers = (appState.deletedMembers || []).filter(m => m !== name);
       appState.memberBudgets = appState.memberBudgets || {};
       appState.memberBudgets[name] = budget;
+      appState.memberBudgetConfigs = appState.memberBudgetConfigs || {};
+      appState.memberBudgetConfigs[name] = { period, amount: budget };
       appState.activeMember = name;
 
       saveLocalState();
@@ -1219,6 +1387,11 @@
       if (appState.memberBudgets[oldName] !== undefined) {
         appState.memberBudgets[newName] = appState.memberBudgets[oldName];
         delete appState.memberBudgets[oldName];
+      }
+      appState.memberBudgetConfigs = appState.memberBudgetConfigs || {};
+      if (appState.memberBudgetConfigs[oldName] !== undefined) {
+        appState.memberBudgetConfigs[newName] = appState.memberBudgetConfigs[oldName];
+        delete appState.memberBudgetConfigs[oldName];
       }
       if (appState.activeMember === oldName) {
         appState.activeMember = newName;
@@ -1305,7 +1478,7 @@
       const periodInfo = getActivePeriodInfo();
       document.getElementById('reportPeriodLabel').textContent = `Periode: ${periodInfo.label}`;
 
-      // Hitung KPI Kas Utama
+      // Hitung KPI Kas Utama sesuai rentang tanggal / periode terpilih
       const list = getFilteredTransactions(false);
       let totalDebit = 0, totalKredit = 0, debitCount = 0, kreditCount = 0;
 
@@ -1329,7 +1502,7 @@
       document.getElementById('kpiSaldo').textContent = fmtRp(saldo);
       document.getElementById('kpiRatio').textContent = `Surplus ${savingRatio}% dari pemasukan`;
 
-      // Hitung KPI Tabungan
+      // Hitung KPI Tabungan sesuai periode
       const savList = getFilteredSavings(false);
       let totalSetor = 0, totalTarik = 0;
       savList.forEach(s => {
@@ -1341,18 +1514,28 @@
       document.getElementById('kpiSavingsSub').textContent = `Setor ${fmtRp(totalSetor)} • Tarik ${fmtRp(totalTarik)}`;
       document.getElementById('sectionSavingsTotal').textContent = fmtRp(netSavings);
 
-      // Hitung Batas Anggaran
+      // Hitung Batas Anggaran (Harian / Mingguan / Bulanan disesuaikan dengan periode terpilih)
       let budgetLimit = 0;
+      let modeBadgeText = 'Gabungan';
       if (isAll) {
-        budgetLimit = appState.members.reduce((sum, m) => sum + ((appState.memberBudgets && appState.memberBudgets[m]) || appState.defaultBudget || 0), 0);
+        const modesSet = new Set();
+        appState.members.forEach(m => {
+          const res = computeBudgetForActivePeriod(m);
+          budgetLimit += res.limit;
+          modesSet.add(PERIOD_LABELS[res.cfg.period] || 'Bulanan');
+        });
+        modeBadgeText = modesSet.size === 1 ? Array.from(modesSet)[0] : 'Campuran';
       } else {
-        budgetLimit = (appState.memberBudgets && appState.memberBudgets[appState.activeMember]) || appState.defaultBudget || 0;
+        const res = computeBudgetForActivePeriod(appState.activeMember);
+        budgetLimit = res.limit;
+        modeBadgeText = `${PERIOD_LABELS[res.cfg.period] || 'Bulanan'} (${fmtRp(res.cfg.amount)})`;
       }
 
       const remain = budgetLimit - totalKredit;
       const pct = budgetLimit > 0 ? Math.min(100, Math.round((totalKredit / budgetLimit) * 100)) : 0;
+      document.getElementById('budgetModePill').textContent = modeBadgeText;
       document.getElementById('kpiBudgetRemain').textContent = fmtRp(remain);
-      document.getElementById('budgetPercentBadge').textContent = `${pct}% terpakai`;
+      document.getElementById('kpiBudgetSub').textContent = `Batas: ${fmtRp(budgetLimit)} (${pct}% terpakai)`;
       const bar = document.getElementById('budgetBar');
       bar.style.width = `${pct}%`;
       bar.className = `h-full rounded-full transition-all ${pct >= 90 ? 'bg-rose-600' : pct >= 70 ? 'bg-amber-500' : 'bg-sky-600'}`;
@@ -1448,8 +1631,10 @@
         mSav.forEach(s => s.type === 'Tarik' ? mTarik += s.amount : mSetor += s.amount);
         const mNetSav = mSetor - mTarik;
 
-        const mBudget = (appState.memberBudgets && appState.memberBudgets[memberName]) || appState.defaultBudget || 0;
+        const budgetCalc = computeBudgetForActivePeriod(memberName);
+        const mBudget = budgetCalc.limit;
         const mRemain = mBudget - mKredit;
+        const schemeLabel = `${PERIOD_LABELS[budgetCalc.cfg.period] || 'Bulanan'} (${fmtRp(budgetCalc.cfg.amount)})`;
 
         grandDebit += mDebit;
         grandKredit += mKredit;
@@ -1463,6 +1648,7 @@
                 ${memberName}
               </button>
             </td>
+            <td class="py-3 px-4 text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">${schemeLabel}</td>
             <td class="py-3 px-4 text-right tabular-nums text-emerald-600 dark:text-emerald-400 font-semibold">${fmtRp(mDebit)}</td>
             <td class="py-3 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400 font-semibold">${fmtRp(mKredit)}</td>
             <td class="py-3 px-4 text-right tabular-nums font-bold">${fmtRp(mSaldo)}</td>
@@ -1478,7 +1664,7 @@
 
       tbody.innerHTML = rowsHtml + `
         <tr class="bg-slate-100/80 dark:bg-slate-800/80 font-bold border-t-2 border-slate-300 dark:border-slate-700">
-          <td class="py-3 px-4 text-xs uppercase tracking-wider">TOTAL SEMUA ANGGOTA</td>
+          <td colspan="2" class="py-3 px-4 text-xs uppercase tracking-wider">TOTAL SEMUA ANGGOTA</td>
           <td class="py-3 px-4 text-right tabular-nums text-emerald-600 dark:text-emerald-400">${fmtRp(grandDebit)}</td>
           <td class="py-3 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400">${fmtRp(grandKredit)}</td>
           <td class="py-3 px-4 text-right tabular-nums">${fmtRp(grandSaldo)}</td>
@@ -1526,29 +1712,32 @@
     }
 
     function renderCharts(list, totalKredit) {
-      const monthlyMap = {};
+      const pType = document.getElementById('reportPeriodType').value;
+      const useDailyAxis = ['DAILY', 'WEEKLY', 'RANGE'].includes(pType);
+      const bucketMap = {};
       const catMap = {};
 
       list.forEach(t => {
-        const ym = String(t.date).slice(0, 7);
-        if (!monthlyMap[ym]) monthlyMap[ym] = { debit: 0, kredit: 0 };
+        const key = useDailyAxis ? String(t.date).slice(0, 10) : String(t.date).slice(0, 7);
+        if (!bucketMap[key]) bucketMap[key] = { debit: 0, kredit: 0 };
         if (t.type === 'Debit') {
-          monthlyMap[ym].debit += t.amount;
+          bucketMap[key].debit += t.amount;
         } else {
-          monthlyMap[ym].kredit += t.amount;
+          bucketMap[key].kredit += t.amount;
           catMap[t.category] = (catMap[t.category] || 0) + t.amount;
         }
       });
 
-      const months = Object.keys(monthlyMap).sort();
-      const debitSeries = months.map(m => monthlyMap[m].debit);
-      const kreditSeries = months.map(m => monthlyMap[m].kredit);
+      const keys = Object.keys(bucketMap).sort();
+      const labels = keys.map(k => (useDailyAxis ? formatDateIndo(k) : k));
+      const debitSeries = keys.map(k => bucketMap[k].debit);
+      const kreditSeries = keys.map(k => bucketMap[k].kredit);
 
       if (barChartInstance) barChartInstance.destroy();
       barChartInstance = new Chart(document.getElementById('barChart'), {
         type: 'bar',
         data: {
-          labels: months.length ? months : ['Belum Ada Data'],
+          labels: labels.length ? labels : ['Belum Ada Data'],
           datasets: [
             { label: 'Debit', data: debitSeries.length ? debitSeries : [0], backgroundColor: '#10b981', borderRadius: 6 },
             { label: 'Kredit', data: kreditSeries.length ? kreditSeries : [0], backgroundColor: '#f43f5e', borderRadius: 6 }
@@ -1904,6 +2093,7 @@
     function openSettingsModal() {
       document.getElementById('setWorkspaceName').value = appState.workspaceName || 'Debit Kredit';
       document.getElementById('setTheme').value = appState.theme || 'light';
+      document.getElementById('setDefaultBudgetPeriod').value = appState.defaultBudgetPeriod || 'monthly';
       document.getElementById('setDefaultBudget').value = (appState.defaultBudget || 5000000).toLocaleString('id-ID');
       document.getElementById('setNewPin').value = '';
       renderMemberSettingsList();
@@ -1919,10 +2109,10 @@
     function renderMemberSettingsList() {
       const container = document.getElementById('memberSettingsList');
       container.innerHTML = appState.members.map(m => {
-        const b = (appState.memberBudgets && appState.memberBudgets[m]) || appState.defaultBudget || 0;
+        const cfg = getMemberBudgetConfig(m);
         const safeName = m.replace(/'/g, "\\'");
         return `
-          <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg">
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg">
             <div class="flex items-center gap-1.5 flex-1 min-w-0">
               <span class="font-semibold truncate">${m}</span>
               <button type="button" onclick="openRenameMemberModal('${safeName}')" title="Ganti nama anggota"
@@ -1930,7 +2120,13 @@
                 Ganti Nama
               </button>
             </div>
-            <input type="text" inputmode="numeric" data-member-budget="${escAttr(m)}" value="${b.toLocaleString('id-ID')}" title="Batas anggaran ${escAttr(m)}"
+            <select data-member-period="${escAttr(m)}" title="Skema gaji/anggaran ${escAttr(m)}"
+              class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-medium">
+              <option value="daily" ${cfg.period === 'daily' ? 'selected' : ''}>Harian</option>
+              <option value="weekly" ${cfg.period === 'weekly' ? 'selected' : ''}>Mingguan</option>
+              <option value="monthly" ${cfg.period === 'monthly' ? 'selected' : ''}>Bulanan</option>
+            </select>
+            <input type="text" inputmode="numeric" data-member-budget="${escAttr(m)}" value="${cfg.amount.toLocaleString('id-ID')}" title="Nominal gaji/anggaran ${escAttr(m)}"
               class="w-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-right font-semibold tabular-nums" />
             <button type="button" onclick="removeMember('${safeName}')" title="Hapus anggota ${escAttr(m)}"
               class="text-rose-500 hover:text-rose-700 font-bold px-1.5 text-sm">&times;</button>
@@ -1953,6 +2149,9 @@
       }
       if (appState.memberBudgets && appState.memberBudgets[name] !== undefined) {
         delete appState.memberBudgets[name];
+      }
+      if (appState.memberBudgetConfigs && appState.memberBudgetConfigs[name] !== undefined) {
+        delete appState.memberBudgetConfigs[name];
       }
       if (appState.activeMember === name) {
         appState.activeMember = 'ALL';
@@ -1995,6 +2194,7 @@
 
     async function saveAllSettings() {
       const wsName = document.getElementById('setWorkspaceName').value.trim();
+      const defPeriod = document.getElementById('setDefaultBudgetPeriod').value || 'monthly';
       const defBudget = parseNum(document.getElementById('setDefaultBudget').value);
       if (!wsName) {
         alert('Nama Aplikasi / Perusahaan (*) wajib diisi.');
@@ -2009,12 +2209,20 @@
 
       appState.workspaceName = wsName;
       appState.theme = document.getElementById('setTheme').value;
+      appState.defaultBudgetPeriod = defPeriod;
       appState.defaultBudget = defBudget;
 
       appState.memberBudgets = appState.memberBudgets || {};
+      appState.memberBudgetConfigs = appState.memberBudgetConfigs || {};
+
       document.querySelectorAll('[data-member-budget]').forEach(inp => {
         const m = inp.getAttribute('data-member-budget');
-        appState.memberBudgets[m] = parseNum(inp.value) || appState.defaultBudget;
+        const amountVal = parseNum(inp.value) || appState.defaultBudget;
+        const periodSel = document.querySelector(`[data-member-period="${CSS.escape(m)}"]`);
+        const periodVal = periodSel ? periodSel.value : defPeriod;
+
+        appState.memberBudgets[m] = amountVal;
+        appState.memberBudgetConfigs[m] = { period: periodVal, amount: amountVal };
       });
 
       const newPin = document.getElementById('setNewPin').value.trim();
@@ -2049,7 +2257,7 @@
       setSyncStatus('Tersinkron');
     }
 
-    // UNDUH EXCEL (CSV) SESUAI PERIODE & ANGGOTA TERPILIH
+    // UNDUH EXCEL (CSV) SESUAI RENTANG TANGGAL & ANGGOTA TERPILIH
     function exportCSV() {
       const isAll = appState.activeMember === 'ALL';
       const list = getFilteredTransactions(false);
@@ -2074,8 +2282,8 @@
       ];
 
       if (isAll) {
-        rows.push(['REKAP KEUANGAN PER ANGGOTA']);
-        rows.push(['Nama Anggota', 'Total Debit (Rp)', 'Total Kredit (Rp)', 'Saldo Kas (Rp)', 'Saldo Tabungan (Rp)', 'Batas Anggaran (Rp)', 'Sisa Anggaran (Rp)']);
+        rows.push(['REKAP KEUANGAN & ANGGARAN PER ANGGOTA']);
+        rows.push(['Nama Anggota', 'Skema Anggaran', 'Tarif Dasar (Rp)', 'Total Debit (Rp)', 'Total Kredit (Rp)', 'Saldo Kas (Rp)', 'Saldo Tabungan (Rp)', 'Batas Anggaran Periode (Rp)', 'Sisa Anggaran (Rp)']);
         appState.members.forEach(m => {
           const mTx = list.filter(t => (t.member || 'Utama') === m);
           let md = 0, mk = 0;
@@ -2085,9 +2293,12 @@
           let ms = 0, mt = 0;
           mSav.forEach(s => s.type === 'Tarik' ? mt += s.amount : ms += s.amount);
 
-          const mb = (appState.memberBudgets && appState.memberBudgets[m]) || appState.defaultBudget || 0;
+          const bCalc = computeBudgetForActivePeriod(m);
+          const mb = bCalc.limit;
           rows.push([
             m,
+            PERIOD_LABELS[bCalc.cfg.period] || 'Bulanan',
+            bCalc.cfg.amount.toLocaleString('id-ID'),
             md.toLocaleString('id-ID'),
             mk.toLocaleString('id-ID'),
             (md - mk).toLocaleString('id-ID'),
@@ -2136,7 +2347,7 @@
       URL.revokeObjectURL(url);
     }
 
-    function resetFilters() {
+    function showAllTimePeriod() {
       document.getElementById('reportPeriodType').value = 'ALL';
       syncPeriodInputsVisibility();
       document.getElementById('filterType').value = 'ALL';
@@ -2148,17 +2359,23 @@
       document.getElementById(id).classList.add('hidden');
     }
 
-    ['filterDay', 'filterStartDate', 'filterEndDate', 'filterMonth', 'filterYear', 'filterType', 'searchTx'].forEach(id => {
+    ['filterDay', 'filterWeekStart', 'filterStartDate', 'filterEndDate', 'filterMonth', 'filterYear', 'filterType', 'searchTx'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderDashboard);
     });
 
     // INISIALISASI AWAL
     loadLocalState();
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayObj = new Date();
+    const todayStr = toYmd(todayObj);
     const currentMonthStr = todayStr.slice(0, 7);
+    const dayOfWeek = todayObj.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const mondayStr = addDaysYmd(todayStr, mondayOffset);
+
     document.getElementById('txDate').value = todayStr;
     document.getElementById('savDate').value = todayStr;
     document.getElementById('filterDay').value = todayStr;
+    document.getElementById('filterWeekStart').value = mondayStr;
     document.getElementById('filterStartDate').value = `${currentMonthStr}-01`;
     document.getElementById('filterEndDate').value = todayStr;
     document.getElementById('filterMonth').value = currentMonthStr;
