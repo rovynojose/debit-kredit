@@ -127,7 +127,7 @@
     <!-- KONTEN UTAMA -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-      <!-- BAR INFO ANGGOTA AKTIF, FILTER RENTANG TANGGAL & EKSPOR -->
+      <!-- BAR INFO ANGGOTA AKTIF, FILTER PERIODE & EKSPOR -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm print-card">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -138,7 +138,7 @@
             </button>
           </div>
           <h2 id="reportHeading" class="text-lg sm:text-xl font-bold mt-0.5">Ringkasan Keuangan — Semua Anggota (Gabungan)</h2>
-          <p id="reportPeriodLabel" class="text-xs text-slate-500 dark:text-slate-400">Periode: Semua Waktu</p>
+          <p id="reportPeriodLabel" class="text-xs text-slate-500 dark:text-slate-400">Periode: Bulanan</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 no-print">
@@ -147,17 +147,30 @@
             <label for="reportPeriodType" class="sr-only">Periode Laporan</label>
             <select id="reportPeriodType"
               class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:border-sky-500 focus:outline-none cursor-pointer">
+              <option value="MONTHLY" selected>Bulanan</option>
+              <option value="MONTH_WEEK">Per Minggu (dalam Bulan)</option>
               <option value="RANGE">Rentang Tanggal</option>
               <option value="DAILY">Harian</option>
-              <option value="WEEKLY">Mingguan (7 Hari)</option>
-              <option value="MONTHLY">Bulanan</option>
               <option value="YEARLY">Tahunan</option>
               <option value="ALL">Semua Waktu</option>
             </select>
           </div>
 
+          <!-- INPUT BULANAN (JUGA ACUAN MINGGUAN DALAM BULAN) -->
+          <div id="periodMonthlyWrap" class="flex items-center gap-1.5">
+            <input id="filterMonth" type="month"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
+          </div>
+
+          <!-- DROPDOWN PILIH MINGGU KE-N DALAM BULAN -->
+          <div id="periodMonthWeekWrap" class="hidden flex items-center gap-1.5">
+            <select id="filterWeekSlot"
+              class="rounded-xl border border-sky-300 dark:border-sky-700 bg-sky-50/70 dark:bg-sky-950/50 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-sky-200 focus:border-sky-500 focus:outline-none cursor-pointer">
+            </select>
+          </div>
+
           <!-- INPUT RENTANG TANGGAL (CUSTOM) -->
-          <div id="periodRangeWrap" class="flex flex-wrap items-center gap-1.5">
+          <div id="periodRangeWrap" class="hidden flex flex-wrap items-center gap-1.5">
             <input id="filterStartDate" type="date" title="Tanggal Mulai"
               class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
             <span class="text-xs font-semibold text-slate-400">s/d</span>
@@ -171,19 +184,6 @@
               class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
           </div>
 
-          <!-- INPUT MINGGUAN -->
-          <div id="periodWeeklyWrap" class="hidden flex items-center gap-1.5">
-            <span class="text-xs text-slate-500">Mulai:</span>
-            <input id="filterWeekStart" type="date" title="Tanggal Awal Minggu"
-              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
-          </div>
-
-          <!-- INPUT BULANAN -->
-          <div id="periodMonthlyWrap" class="hidden flex items-center gap-1.5">
-            <input id="filterMonth" type="month"
-              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:border-sky-500 focus:outline-none" />
-          </div>
-
           <!-- INPUT TAHUNAN -->
           <div id="periodYearlyWrap" class="hidden flex items-center gap-1.5">
             <select id="filterYear"
@@ -191,7 +191,7 @@
             </select>
           </div>
 
-          <button id="showAllPeriodBtn" onclick="showAllTimePeriod()" class="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <button onclick="showAllTimePeriod()" class="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             Semua Waktu
           </button>
 
@@ -203,6 +203,103 @@
           </button>
         </div>
       </div>
+
+      <!-- PANEL PENGATURAN BUDGETING BULANAN & PEMBAGIAN MINGGUAN / 2 MINGGUAN -->
+      <section class="bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-sky-900/60 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 no-print">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+              <h3 class="text-sm sm:text-base font-bold">Budgeting Gaji Bulanan & Pembagian Mingguan / 2 Mingguan</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Atur gaji bulanan lalu bagi menjadi 4/5 minggu atau 2 minggu sekali (bagi rata otomatis atau nominal kustom per minggu)</p>
+          </div>
+          <span id="budgetPreviewFormula" class="text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-3 py-1.5 rounded-lg self-start md:self-auto">
+            Gaji Bulanan: Rp 0
+          </span>
+        </div>
+
+        <form id="quickBudgetForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+          <div class="lg:col-span-2">
+            <label for="qbMember" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Anggota <span class="text-rose-500 font-bold">*</span>
+            </label>
+            <select id="qbMember" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-semibold focus:border-sky-500 focus:outline-none">
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="qbMonthlySalary" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Gaji Bulanan (Rp) <span class="text-rose-500 font-bold">*</span>
+            </label>
+            <input id="qbMonthlySalary" type="text" inputmode="numeric" required placeholder="2.000.000"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-bold tabular-nums focus:border-sky-500 focus:outline-none" />
+          </div>
+
+          <div class="lg:col-span-3">
+            <label for="qbSplitMode" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Pembagian Sub-Budget
+            </label>
+            <select id="qbSplitMode"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-semibold focus:border-sky-500 focus:outline-none">
+              <option value="monthly">Utuh Bulanan (Tanpa Bagi Minggu)</option>
+              <option value="weekly">Mingguan (4 / 5 Minggu per Bulan)</option>
+              <option value="biweekly">2 Minggu Sekali (2 Periode/Bulan)</option>
+            </select>
+          </div>
+
+          <div id="qbSubRateTypeWrap" class="lg:col-span-2 hidden">
+            <label for="qbSubRateType" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Aturan Nominal
+            </label>
+            <select id="qbSubRateType"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-semibold focus:border-sky-500 focus:outline-none">
+              <option value="equal">Bagi Rata Otomatis</option>
+              <option value="custom">Kustom per Minggu</option>
+            </select>
+          </div>
+
+          <div id="qbCustomRateWrap" class="lg:col-span-2 hidden">
+            <label id="qbCustomRateLabel" for="qbCustomRate" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Budget / Minggu (Rp)
+            </label>
+            <input id="qbCustomRate" type="text" inputmode="numeric" placeholder="350.000"
+              class="w-full rounded-xl border border-sky-300 dark:border-sky-700 bg-sky-50/50 dark:bg-sky-950/30 px-3 py-2 text-xs sm:text-sm font-bold tabular-nums focus:border-sky-500 focus:outline-none" />
+          </div>
+
+          <div id="qbActionsWrap" class="lg:col-span-5 flex gap-2">
+            <button id="qbSaveBtn" type="submit"
+              class="flex-1 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-3 text-xs sm:text-sm transition shadow-sm">
+              Simpan Budget
+            </button>
+            <button type="button" onclick="recordMonthlySalaryAsDebit()" title="Catat gaji bulanan ini sebagai transaksi Debit (Pemasukan)"
+              class="rounded-xl border border-emerald-600 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 font-semibold py-2 px-3 text-xs transition whitespace-nowrap">
+              + Catat Gaji
+            </button>
+          </div>
+        </form>
+
+        <!-- RINCIAN PEMBAGIAN MINGGUAN / 2 MINGGUAN DI BULAN TERPILIH -->
+        <div id="weeklyAllocationBox" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="weeklyMonthBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">Desember 2026 (5 Minggu)</span>
+              <span id="weeklyAllocationSummary" class="text-xs text-slate-600 dark:text-slate-300"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="resetCustomWeekOverrides()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline">
+                Reset Kustom Minggu
+              </button>
+              <button type="button" onclick="showFullMonthPeriod()" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+                Tampilkan 1 Bulan Penuh
+              </button>
+            </div>
+          </div>
+
+          <div id="weeklyCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        </div>
+      </section>
 
       <!-- KARTU KPI RINGKASAN -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -235,11 +332,12 @@
 
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm print-card">
           <div class="flex items-center justify-between gap-1">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sisa Anggaran</p>
+            <p id="kpiBudgetTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sisa Anggaran</p>
             <span id="budgetModePill" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300">Bulanan</span>
           </div>
           <p id="kpiBudgetRemain" class="text-lg xl:text-xl font-bold text-sky-600 dark:text-sky-400 tabular-nums mt-2 break-words">Rp 0</p>
           <p id="kpiBudgetSub" class="text-[11px] text-slate-400 mt-1 truncate">Batas: Rp 0 (0% terpakai)</p>
+          <p id="kpiMonthlyAnchorSub" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">Gaji Bulan Ini: Rp 0</p>
           <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full mt-2 overflow-hidden">
             <div id="budgetBar" class="bg-sky-600 h-full rounded-full transition-all" style="width: 0%"></div>
           </div>
@@ -251,7 +349,7 @@
         <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div>
             <h3 class="text-base font-bold">Rekap Keuangan & Anggaran per Anggota</h3>
-            <p class="text-xs text-slate-500">Ringkasan skema gaji/anggaran (Harian/Mingguan/Bulanan), Debit, Kredit, Saldo Kas, Tabungan, dan Sisa Anggaran pada periode terpilih</p>
+            <p class="text-xs text-slate-500">Ringkasan gaji bulanan, skema sub-budget, Debit, Kredit, Saldo Kas, Tabungan, dan Sisa Anggaran pada periode terpilih</p>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -259,12 +357,12 @@
             <thead>
               <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th class="py-3 px-4">Nama Anggota</th>
-                <th class="py-3 px-4">Skema Anggaran</th>
+                <th class="py-3 px-4">Gaji Bulanan & Skema</th>
                 <th class="py-3 px-4 text-right">Total Debit</th>
                 <th class="py-3 px-4 text-right">Total Kredit</th>
                 <th class="py-3 px-4 text-right">Saldo Kas</th>
                 <th class="py-3 px-4 text-right text-teal-600 dark:text-teal-400">Saldo Tabungan</th>
-                <th class="py-3 px-4 text-right">Batas Anggaran</th>
+                <th class="py-3 px-4 text-right">Batas Periode</th>
                 <th class="py-3 px-4 text-right">Sisa Anggaran</th>
               </tr>
             </thead>
@@ -278,7 +376,10 @@
         <!-- FORM TRANSAKSI -->
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm no-print">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-bold">Input Transaksi (Debit / Kredit)</h3>
+            <div>
+              <h3 class="text-base font-bold">Input Transaksi (Debit / Kredit)</h3>
+              <p id="txFormContextHint" class="text-[11px] text-sky-600 dark:text-sky-400 font-medium">Input untuk periode aktif</p>
+            </div>
             <span class="text-[11px] text-slate-400"><span class="text-rose-500 font-bold">*</span> Wajib diisi</span>
           </div>
           <form id="txForm" class="space-y-3.5">
@@ -332,7 +433,7 @@
 
             <div>
               <label for="txNote" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Keterangan</label>
-              <input id="txNote" type="text" placeholder="Contoh: Gaji harian, Gaji bulanan, Operasional"
+              <input id="txNote" type="text" placeholder="Contoh: Belanja mingguan, Gaji bulanan, Operasional"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none" />
             </div>
 
@@ -567,27 +668,27 @@
           <label for="newMemberName" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
             Nama Anggota <span class="text-rose-500 font-bold">*</span>
           </label>
-          <input id="newMemberName" type="text" required placeholder="Contoh: Rovy, Pasangan, Kas Operasional"
+          <input id="newMemberName" type="text" required placeholder="Contoh: Vyn, Pasangan, Kas Operasional"
             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="newMemberBudgetPeriod" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              Skema Gaji / Anggaran <span class="text-rose-500 font-bold">*</span>
+            <label for="newMemberBudget" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Gaji Bulanan (Rp) <span class="text-rose-500 font-bold">*</span>
             </label>
-            <select id="newMemberBudgetPeriod" required
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold focus:border-sky-500 focus:outline-none">
-              <option value="daily">Harian (Per Hari)</option>
-              <option value="weekly">Mingguan (Per Minggu)</option>
-              <option value="monthly" selected>Bulanan (Per Bulan)</option>
-            </select>
+            <input id="newMemberBudget" type="text" inputmode="numeric" required placeholder="2.000.000"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold tabular-nums focus:border-sky-500 focus:outline-none" />
           </div>
           <div>
-            <label for="newMemberBudget" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              Nominal Gaji / Batas (Rp) <span class="text-rose-500 font-bold">*</span>
+            <label for="newMemberSplitMode" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              Pembagian Sub-Budget
             </label>
-            <input id="newMemberBudget" type="text" inputmode="numeric" required placeholder="5.000.000"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold tabular-nums focus:border-sky-500 focus:outline-none" />
+            <select id="newMemberSplitMode"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold focus:border-sky-500 focus:outline-none">
+              <option value="monthly">Utuh Bulanan</option>
+              <option value="weekly">Mingguan (4/5 Minggu)</option>
+              <option value="biweekly">2 Minggu Sekali</option>
+            </select>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -732,28 +833,16 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="setDefaultBudgetPeriod" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              Skema Anggaran Default
-            </label>
-            <select id="setDefaultBudgetPeriod" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
-              <option value="daily">Harian</option>
-              <option value="weekly">Mingguan</option>
-              <option value="monthly">Bulanan</option>
-            </select>
-          </div>
-          <div>
-            <label for="setDefaultBudget" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              Anggaran Default (Rp) <span class="text-rose-500 font-bold">*</span>
-            </label>
-            <input id="setDefaultBudget" type="text" inputmode="numeric" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold tabular-nums" />
-          </div>
+        <div>
+          <label for="setDefaultBudget" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+            Gaji Bulanan Default (Rp) <span class="text-rose-500 font-bold">*</span>
+          </label>
+          <input id="setDefaultBudget" type="text" inputmode="numeric" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm font-semibold tabular-nums" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Kelola Anggota (Ganti Nama, Skema Gaji/Anggaran & Hapus)</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Kelola Anggota (Ganti Nama, Gaji Bulanan, Pembagian & Hapus)</label>
             <button type="button" onclick="closeModal('settingsModal'); openAddMemberModal();" class="text-[11px] font-semibold text-sky-600 hover:underline">+ Tambah Anggota</button>
           </div>
           <div id="memberSettingsList" class="space-y-2 max-h-56 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl p-2.5"></div>
@@ -805,63 +894,39 @@
     let appState = {
       workspaceName: 'Debit Kredit',
       theme: 'light',
-      defaultBudgetPeriod: 'monthly',
-      defaultBudget: 5000000,
+      defaultBudget: 2000000,
       members: ['Utama'],
       deletedMembers: [],
-      memberBudgets: { 'Utama': 5000000 },
-      memberBudgetConfigs: { 'Utama': { period: 'monthly', amount: 5000000 } },
+      memberBudgets: { 'Utama': 2000000 },
+      memberSubBudgets: {
+        'Utama': {
+          monthlySalary: 2000000,
+          splitMode: 'monthly',      // 'monthly' | 'weekly' | 'biweekly'
+          subRateType: 'equal',      // 'equal' | 'custom'
+          customRate: 350000,
+          weekOverrides: {}          // { '2026-12::W1': 400000 }
+        }
+      },
       wishlistMeta: {},
       activeMember: 'ALL',
       categories: ['Gaji & Pendapatan', 'Operasional', 'Konsumsi', 'Transportasi', 'Tagihan & Utilitas', 'Kesehatan', 'Pendidikan', 'Investasi', 'Tabungan', 'Lainnya']
     };
 
-    const PERIOD_LABELS = {
-      daily: 'Harian',
-      weekly: 'Mingguan',
-      monthly: 'Bulanan'
+    const SPLIT_LABELS = {
+      monthly: 'Utuh Bulanan',
+      weekly: 'Mingguan (4/5 Minggu)',
+      biweekly: '2 Minggu Sekali'
     };
 
     const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
     const parseNum = (str) => Number(String(str || '').replace(/[^\d]/g, '')) || 0;
     const escAttr = (str) => String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
 
-    function parseLocalDate(ymd) {
-      const parts = String(ymd || '').split('-').map(Number);
-      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
-      return new Date(parts[0], parts[1] - 1, parts[2]);
-    }
-
     function toYmd(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
       const d = String(dateObj.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
-    }
-
-    function addDaysYmd(ymd, daysToAdd) {
-      const dt = parseLocalDate(ymd);
-      if (!dt) return ymd;
-      dt.setDate(dt.getDate() + daysToAdd);
-      return toYmd(dt);
-    }
-
-    function diffDaysInclusive(startYmd, endYmd) {
-      const s = parseLocalDate(startYmd);
-      const e = parseLocalDate(endYmd);
-      if (!s || !e || e < s) return 1;
-      const msPerDay = 24 * 60 * 60 * 1000;
-      return Math.round((e - s) / msPerDay) + 1;
-    }
-
-    function isExactFullCalendarMonth(startYmd, endYmd) {
-      const s = parseLocalDate(startYmd);
-      const e = parseLocalDate(endYmd);
-      if (!s || !e) return false;
-      if (s.getFullYear() !== e.getFullYear() || s.getMonth() !== e.getMonth()) return false;
-      if (s.getDate() !== 1) return false;
-      const lastDay = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate();
-      return e.getDate() === lastDay;
     }
 
     function formatDateIndo(dateStr) {
@@ -871,6 +936,14 @@
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       const mIdx = parseInt(parts[1], 10) - 1;
       return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+    }
+
+    function formatShortRange(startYmd, endYmd) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const s = startYmd.split('-');
+      const e = endYmd.split('-');
+      const mLabel = months[parseInt(s[1], 10) - 1] || s[1];
+      return `${s[2]}–${e[2]} ${mLabel}`;
     }
 
     function formatMonthIndo(ymStr) {
@@ -893,74 +966,121 @@
       return `${dd} ${mmm} ${yyyy}, ${hh}:${min}`;
     }
 
-    function getMemberBudgetConfig(memberName) {
-      appState.memberBudgetConfigs = appState.memberBudgetConfigs || {};
-      const cfg = appState.memberBudgetConfigs[memberName];
-      if (cfg && typeof cfg === 'object') {
+    // HITUNG DAFTAR MINGGU (4 ATAU 5 MINGGU) ATAU 2 MINGGU SEKALI DALAM SUATU BULAN (YYYY-MM)
+    function getMonthSubPeriods(ymStr, splitMode = 'weekly') {
+      const [y, m] = String(ymStr || toYmd(new Date()).slice(0, 7)).split('-').map(Number);
+      const lastDayNum = new Date(y, m, 0).getDate();
+      const mm = String(m).padStart(2, '0');
+
+      if (splitMode === 'biweekly') {
+        const midEnd = Math.min(15, lastDayNum);
+        const periods = [
+          {
+            key: 'BW1',
+            label: 'Periode 1 (2 Minggu Awal)',
+            shortLabel: '2 Minggu 1',
+            startDate: `${y}-${mm}-01`,
+            endDate: `${y}-${mm}-${String(midEnd).padStart(2, '0')}`
+          }
+        ];
+        if (lastDayNum > 15) {
+          periods.push({
+            key: 'BW2',
+            label: 'Periode 2 (2 Minggu Akhir)',
+            shortLabel: '2 Minggu 2',
+            startDate: `${y}-${mm}-16`,
+            endDate: `${y}-${mm}-${String(lastDayNum).padStart(2, '0')}`
+          });
+        }
+        return periods;
+      }
+
+      // Pembagian kalender mingguan (Senin - Minggu) dalam bulan berjalan -> otomatis 4 atau 5 minggu
+      const weeks = [];
+      let weekStartDay = 1;
+      let weekIdx = 1;
+
+      for (let d = 1; d <= lastDayNum; d++) {
+        const dow = new Date(y, m - 1, d).getDay(); // 0 = Minggu, 1 = Senin
+        if (dow === 0 || d === lastDayNum) {
+          const sDate = `${y}-${mm}-${String(weekStartDay).padStart(2, '0')}`;
+          const eDate = `${y}-${mm}-${String(d).padStart(2, '0')}`;
+          weeks.push({
+            key: `W${weekIdx}`,
+            label: `Minggu ${weekIdx}`,
+            shortLabel: `Minggu ${weekIdx}`,
+            startDate: sDate,
+            endDate: eDate
+          });
+          weekIdx++;
+          weekStartDay = d + 1;
+        }
+      }
+      return weeks;
+    }
+
+    function getMemberSubBudgetConfig(memberName) {
+      appState.memberSubBudgets = appState.memberSubBudgets || {};
+      const existing = appState.memberSubBudgets[memberName];
+      const fallbackSalary = (appState.memberBudgets && Number(appState.memberBudgets[memberName])) || appState.defaultBudget || 2000000;
+      if (existing && typeof existing === 'object') {
         return {
-          period: ['daily', 'weekly', 'monthly'].includes(cfg.period) ? cfg.period : (appState.defaultBudgetPeriod || 'monthly'),
-          amount: Number(cfg.amount) || (appState.memberBudgets && Number(appState.memberBudgets[memberName])) || appState.defaultBudget || 0
+          monthlySalary: Number(existing.monthlySalary) || fallbackSalary,
+          splitMode: ['monthly', 'weekly', 'biweekly'].includes(existing.splitMode) ? existing.splitMode : 'monthly',
+          subRateType: ['equal', 'custom'].includes(existing.subRateType) ? existing.subRateType : 'equal',
+          customRate: Number(existing.customRate) || 0,
+          weekOverrides: (existing.weekOverrides && typeof existing.weekOverrides === 'object') ? existing.weekOverrides : {}
         };
       }
-      const legacyVal = (appState.memberBudgets && Number(appState.memberBudgets[memberName])) || appState.defaultBudget || 0;
       return {
-        period: appState.defaultBudgetPeriod || 'monthly',
-        amount: legacyVal
+        monthlySalary: fallbackSalary,
+        splitMode: 'monthly',
+        subRateType: 'equal',
+        customRate: 350000,
+        weekOverrides: {}
       };
     }
 
-    function computeBudgetForActivePeriod(memberName) {
-      const cfg = getMemberBudgetConfig(memberName);
-      const pType = document.getElementById('reportPeriodType').value;
-      const base = cfg.amount;
+    // HITUNG RINCIAN ALOKASI MINGGUAN / 2 MINGGUAN UNTUK ANGGOTA & BULAN TERTENTU
+    function getMemberMonthlyBreakdown(memberName, ymStr) {
+      const cfg = getMemberSubBudgetConfig(memberName);
+      const salary = cfg.monthlySalary;
+      const mode = cfg.splitMode === 'biweekly' ? 'biweekly' : 'weekly';
+      const slots = getMonthSubPeriods(ymStr, mode);
+      const count = slots.length || 1;
+      const equalShare = Math.round(salary / count);
 
-      if (pType === 'DAILY') {
-        if (cfg.period === 'daily') return { limit: base, days: 1, cfg };
-        if (cfg.period === 'weekly') return { limit: Math.round(base / 7), days: 1, cfg };
-        return { limit: Math.round(base / 30), days: 1, cfg };
-      }
+      let totalAllocated = 0;
+      const enrichedSlots = slots.map(slot => {
+        const overrideKey = `${ymStr}::${slot.key}`;
+        let budget = 0;
+        let isCustomSlot = false;
 
-      if (pType === 'WEEKLY') {
-        if (cfg.period === 'daily') return { limit: base * 7, days: 7, cfg };
-        if (cfg.period === 'weekly') return { limit: base, days: 7, cfg };
-        return { limit: Math.round((base / 30) * 7), days: 7, cfg };
-      }
-
-      if (pType === 'RANGE') {
-        const s = document.getElementById('filterStartDate').value;
-        const e = document.getElementById('filterEndDate').value;
-        if (s && e && e >= s) {
-          const days = diffDaysInclusive(s, e);
-          if (cfg.period === 'daily') return { limit: base * days, days, cfg };
-          if (cfg.period === 'weekly') return { limit: Math.round(base * (days / 7)), days, cfg };
-          if (isExactFullCalendarMonth(s, e)) return { limit: base, days, cfg };
-          return { limit: Math.round(base * (days / 30)), days, cfg };
+        if (cfg.weekOverrides && cfg.weekOverrides[overrideKey] !== undefined && cfg.weekOverrides[overrideKey] !== null) {
+          budget = Number(cfg.weekOverrides[overrideKey]) || 0;
+          isCustomSlot = true;
+        } else if (cfg.subRateType === 'custom' && cfg.customRate > 0) {
+          budget = cfg.customRate;
+        } else {
+          budget = equalShare;
         }
-        return { limit: base, days: null, cfg };
-      }
 
-      if (pType === 'MONTHLY') {
-        const ym = document.getElementById('filterMonth').value;
-        let daysInMonth = 30;
-        if (ym) {
-          const [y, m] = ym.split('-').map(Number);
-          if (y && m) daysInMonth = new Date(y, m, 0).getDate();
-        }
-        if (cfg.period === 'daily') return { limit: base * daysInMonth, days: daysInMonth, cfg };
-        if (cfg.period === 'weekly') return { limit: Math.round(base * (daysInMonth / 7)), days: daysInMonth, cfg };
-        return { limit: base, days: daysInMonth, cfg };
-      }
+        totalAllocated += budget;
+        return {
+          ...slot,
+          overrideKey,
+          budget,
+          isCustomSlot
+        };
+      });
 
-      if (pType === 'YEARLY') {
-        const y = parseInt(document.getElementById('filterYear').value, 10) || new Date().getFullYear();
-        const daysInYear = ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 366 : 365;
-        if (cfg.period === 'daily') return { limit: base * daysInYear, days: daysInYear, cfg };
-        if (cfg.period === 'weekly') return { limit: Math.round(base * (daysInYear / 7)), days: daysInYear, cfg };
-        return { limit: base * 12, days: daysInYear, cfg };
-      }
-
-      // ALL
-      return { limit: base, days: null, cfg };
+      return {
+        cfg,
+        salary,
+        slots: enrichedSlots,
+        totalAllocated,
+        unallocatedReserve: salary - totalAllocated
+      };
     }
 
     function attachThousandFormatter(el) {
@@ -970,7 +1090,7 @@
       });
     }
 
-    ['txAmount', 'savAmount', 'newMemberBudget', 'wlTarget', 'wlSaved', 'setDefaultBudget'].forEach(id => {
+    ['txAmount', 'savAmount', 'qbMonthlySalary', 'qbCustomRate', 'newMemberBudget', 'wlTarget', 'wlSaved', 'setDefaultBudget'].forEach(id => {
       const el = document.getElementById(id);
       if (el) attachThousandFormatter(el);
     });
@@ -997,8 +1117,8 @@
         if (!appState.wishlistMeta || typeof appState.wishlistMeta !== 'object') {
           appState.wishlistMeta = {};
         }
-        if (!appState.memberBudgetConfigs || typeof appState.memberBudgetConfigs !== 'object') {
-          appState.memberBudgetConfigs = {};
+        if (!appState.memberSubBudgets || typeof appState.memberSubBudgets !== 'object') {
+          appState.memberSubBudgets = {};
         }
       } catch (e) {}
       applyTheme(appState.theme);
@@ -1008,7 +1128,243 @@
       localStorage.setItem('dk_app_state', JSON.stringify(appState));
     }
 
-    // KONTROL PERIODE PELAPORAN (RENTANG TANGGAL / HARIAN / MINGGUAN / BULANAN / TAHUNAN / SEMUA WAKTU)
+    // SINKRONISASI FORM PENGATURAN BUDGET BULANAN & SUB-BUDGET
+    function syncQuickBudgetInputs() {
+      const qbMember = document.getElementById('qbMember');
+      if (!qbMember || !qbMember.value) return;
+      const cfg = getMemberSubBudgetConfig(qbMember.value);
+      document.getElementById('qbMonthlySalary').value = cfg.monthlySalary ? cfg.monthlySalary.toLocaleString('id-ID') : '';
+      document.getElementById('qbSplitMode').value = cfg.splitMode;
+      document.getElementById('qbSubRateType').value = cfg.subRateType;
+      document.getElementById('qbCustomRate').value = cfg.customRate ? cfg.customRate.toLocaleString('id-ID') : '';
+      updateQuickBudgetVisibilityAndPreview();
+    }
+
+    function updateQuickBudgetVisibilityAndPreview() {
+      const salary = parseNum(document.getElementById('qbMonthlySalary').value);
+      const splitMode = document.getElementById('qbSplitMode').value;
+      const subRateType = document.getElementById('qbSubRateType').value;
+      const customRate = parseNum(document.getElementById('qbCustomRate').value);
+
+      const rateTypeWrap = document.getElementById('qbSubRateTypeWrap');
+      const customWrap = document.getElementById('qbCustomRateWrap');
+      const customLabel = document.getElementById('qbCustomRateLabel');
+      const actionsWrap = document.getElementById('qbActionsWrap');
+
+      if (splitMode === 'monthly') {
+        rateTypeWrap.classList.add('hidden');
+        customWrap.classList.add('hidden');
+        actionsWrap.className = 'lg:col-span-5 flex gap-2';
+        document.getElementById('budgetPreviewFormula').textContent = `Gaji Bulanan Utuh: ${fmtRp(salary)}`;
+      } else {
+        rateTypeWrap.classList.remove('hidden');
+        const activeYm = document.getElementById('filterMonth').value || toYmd(new Date()).slice(0, 7);
+        const slots = getMonthSubPeriods(activeYm, splitMode);
+        const unitLabel = splitMode === 'biweekly' ? '2 Minggu' : 'Minggu';
+        customLabel.textContent = `Budget / ${unitLabel} (Rp)`;
+
+        if (subRateType === 'custom') {
+          customWrap.classList.remove('hidden');
+          actionsWrap.className = 'lg:col-span-1 flex gap-1.5';
+          const totalAlloc = customRate * slots.length;
+          const sisaCadangan = salary - totalAlloc;
+          document.getElementById('budgetPreviewFormula').textContent =
+            `${slots.length} ${unitLabel} × ${fmtRp(customRate)} = ${fmtRp(totalAlloc)} (Cadangan: ${fmtRp(sisaCadangan)})`;
+        } else {
+          customWrap.classList.add('hidden');
+          actionsWrap.className = 'lg:col-span-3 flex gap-2';
+          const perSlot = slots.length ? Math.round(salary / slots.length) : salary;
+          document.getElementById('budgetPreviewFormula').textContent =
+            `${fmtRp(salary)} ÷ ${slots.length} ${unitLabel} = ${fmtRp(perSlot)} / ${unitLabel.toLowerCase()}`;
+        }
+      }
+    }
+
+    document.getElementById('qbMember').addEventListener('change', syncQuickBudgetInputs);
+    document.getElementById('qbMonthlySalary').addEventListener('input', updateQuickBudgetVisibilityAndPreview);
+    document.getElementById('qbSplitMode').addEventListener('change', updateQuickBudgetVisibilityAndPreview);
+    document.getElementById('qbSubRateType').addEventListener('change', updateQuickBudgetVisibilityAndPreview);
+    document.getElementById('qbCustomRate').addEventListener('input', updateQuickBudgetVisibilityAndPreview);
+
+    document.getElementById('quickBudgetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!e.target.reportValidity()) return;
+
+      const member = document.getElementById('qbMember').value;
+      const monthlySalary = parseNum(document.getElementById('qbMonthlySalary').value);
+      const splitMode = document.getElementById('qbSplitMode').value;
+      const subRateType = document.getElementById('qbSubRateType').value;
+      const customRate = parseNum(document.getElementById('qbCustomRate').value);
+
+      if (!member) return;
+      if (!monthlySalary || monthlySalary <= 0) {
+        alert('Gaji bulanan (*) wajib diisi dan lebih dari Rp 0.');
+        document.getElementById('qbMonthlySalary').focus();
+        return;
+      }
+      if (splitMode !== 'monthly' && subRateType === 'custom' && (!customRate || customRate <= 0)) {
+        alert('Masukkan nominal budget kustom per minggu / 2 minggu terlebih dahulu.');
+        document.getElementById('qbCustomRate').focus();
+        return;
+      }
+
+      const btn = document.getElementById('qbSaveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const prevCfg = getMemberSubBudgetConfig(member);
+        appState.memberBudgets = appState.memberBudgets || {};
+        appState.memberSubBudgets = appState.memberSubBudgets || {};
+        appState.memberBudgets[member] = monthlySalary;
+        appState.memberSubBudgets[member] = {
+          monthlySalary,
+          splitMode,
+          subRateType,
+          customRate: customRate || prevCfg.customRate || 350000,
+          weekOverrides: prevCfg.weekOverrides || {}
+        };
+
+        // Jika user memilih pembagian mingguan/2 mingguan dan sedang di mode bulanan, tetap tampilkan rincian minggu
+        populateWeekSlotDropdown();
+        saveLocalState();
+        renderDashboard();
+        await syncSettingsToServer();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Budget';
+      }
+    });
+
+    // UBAH NOMINAL KUSTOM SPESIFIK UNTUK MINGGU KE-N
+    async function editSingleWeekBudget(memberName, overrideKey, currentVal, labelText) {
+      const rawInput = prompt(`Masukkan budget kustom untuk ${labelText} (${memberName}) dalam Rupiah:`, String(currentVal));
+      if (rawInput === null) return;
+      const newVal = parseNum(rawInput);
+      if (newVal <= 0) {
+        alert('Nominal budget harus lebih dari Rp 0.');
+        return;
+      }
+
+      const cfg = getMemberSubBudgetConfig(memberName);
+      cfg.weekOverrides = cfg.weekOverrides || {};
+      cfg.weekOverrides[overrideKey] = newVal;
+      appState.memberSubBudgets[memberName] = cfg;
+
+      saveLocalState();
+      renderDashboard();
+      await syncSettingsToServer();
+    }
+
+    async function resetCustomWeekOverrides() {
+      const targetMembers = appState.activeMember === 'ALL' ? appState.members : [appState.activeMember];
+      const activeYm = document.getElementById('filterMonth').value || toYmd(new Date()).slice(0, 7);
+      targetMembers.forEach(m => {
+        const cfg = getMemberSubBudgetConfig(m);
+        if (cfg.weekOverrides) {
+          Object.keys(cfg.weekOverrides).forEach(k => {
+            if (k.startsWith(`${activeYm}::`)) delete cfg.weekOverrides[k];
+          });
+        }
+        appState.memberSubBudgets[m] = cfg;
+      });
+      saveLocalState();
+      renderDashboard();
+      await syncSettingsToServer();
+    }
+
+    async function recordMonthlySalaryAsDebit() {
+      const member = document.getElementById('qbMember').value;
+      const monthlySalary = parseNum(document.getElementById('qbMonthlySalary').value);
+      if (!member) return;
+      if (!monthlySalary || monthlySalary <= 0) {
+        alert('Isi nominal gaji bulanan terlebih dahulu sebelum mencatat ke pemasukan.');
+        document.getElementById('qbMonthlySalary').focus();
+        return;
+      }
+
+      const dateVal = document.getElementById('txDate').value || toYmd(new Date());
+      if (!confirm(`Catat gaji bulanan sebesar ${fmtRp(monthlySalary)} untuk ${member} pada tanggal ${formatDateIndo(dateVal)} ke pemasukan (Debit)?`)) {
+        return;
+      }
+
+      const salaryCat = appState.categories.find(c => c.toLowerCase().includes('gaji')) || appState.categories[0] || 'Gaji & Pendapatan';
+      const payload = {
+        member,
+        date: dateVal,
+        type: 'Debit',
+        category: salaryCat,
+        amount: monthlySalary,
+        note: `Gaji Bulanan (${formatMonthIndo(dateVal.slice(0, 7))})`
+      };
+
+      setSyncStatus('Mencatat gaji...');
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addTransaction', pin: currentPin, data: payload })
+      });
+      const data = await res.json();
+      if (data.success) {
+        transactions = data.transactions || transactions;
+        populateYearDropdown();
+        renderDashboard();
+        setSyncStatus('Tersinkron');
+      }
+    }
+
+    // KONTROL PERIODE PELAPORAN & MINGGU DALAM BULAN
+    function populateWeekSlotDropdown() {
+      const ym = document.getElementById('filterMonth').value || toYmd(new Date()).slice(0, 7);
+      const activeM = appState.activeMember !== 'ALL' ? appState.activeMember : (appState.members[0] || 'Utama');
+      const cfg = getMemberSubBudgetConfig(activeM);
+      const mode = cfg.splitMode === 'biweekly' ? 'biweekly' : 'weekly';
+      const slots = getMonthSubPeriods(ym, mode);
+
+      const sel = document.getElementById('filterWeekSlot');
+      const prev = sel.value;
+      sel.innerHTML = slots.map(s =>
+        `<option value="${s.key}">${s.shortLabel} (${formatShortRange(s.startDate, s.endDate)})</option>`
+      ).join('');
+
+      if (prev && slots.some(s => s.key === prev)) {
+        sel.value = prev;
+      } else {
+        const today = toYmd(new Date());
+        const currentSlot = slots.find(s => today >= s.startDate && today <= s.endDate);
+        sel.value = currentSlot ? currentSlot.key : (slots[0] ? slots[0].key : 'W1');
+      }
+    }
+
+    function selectMonthWeekPeriod(weekKey) {
+      document.getElementById('reportPeriodType').value = 'MONTH_WEEK';
+      syncPeriodInputsVisibility();
+      populateWeekSlotDropdown();
+      const sel = document.getElementById('filterWeekSlot');
+      if (Array.from(sel.options).some(o => o.value === weekKey)) {
+        sel.value = weekKey;
+      }
+
+      // Arahkan tanggal default form transaksi ke dalam minggu tersebut
+      const ym = document.getElementById('filterMonth').value || toYmd(new Date()).slice(0, 7);
+      const activeM = appState.activeMember !== 'ALL' ? appState.activeMember : (appState.members[0] || 'Utama');
+      const cfg = getMemberSubBudgetConfig(activeM);
+      const slots = getMonthSubPeriods(ym, cfg.splitMode === 'biweekly' ? 'biweekly' : 'weekly');
+      const chosen = slots.find(s => s.key === weekKey);
+      if (chosen) {
+        const today = toYmd(new Date());
+        const targetTxDate = (today >= chosen.startDate && today <= chosen.endDate) ? today : chosen.startDate;
+        document.getElementById('txDate').value = targetTxDate;
+        document.getElementById('savDate').value = targetTxDate;
+      }
+
+      renderDashboard();
+    }
+
+    function showFullMonthPeriod() {
+      document.getElementById('reportPeriodType').value = 'MONTHLY';
+      syncPeriodInputsVisibility();
+      renderDashboard();
+    }
+
     function populateYearDropdown() {
       const yearSel = document.getElementById('filterYear');
       const currentVal = yearSel.value;
@@ -1031,26 +1387,34 @@
 
     function syncPeriodInputsVisibility() {
       const pType = document.getElementById('reportPeriodType').value;
+      document.getElementById('periodMonthlyWrap').classList.toggle('hidden', pType !== 'MONTHLY' && pType !== 'MONTH_WEEK');
+      document.getElementById('periodMonthWeekWrap').classList.toggle('hidden', pType !== 'MONTH_WEEK');
       document.getElementById('periodRangeWrap').classList.toggle('hidden', pType !== 'RANGE');
       document.getElementById('periodDailyWrap').classList.toggle('hidden', pType !== 'DAILY');
-      document.getElementById('periodWeeklyWrap').classList.toggle('hidden', pType !== 'WEEKLY');
-      document.getElementById('periodMonthlyWrap').classList.toggle('hidden', pType !== 'MONTHLY');
       document.getElementById('periodYearlyWrap').classList.toggle('hidden', pType !== 'YEARLY');
+    }
+
+    function getSelectedWeekSlotObject() {
+      const ym = document.getElementById('filterMonth').value || toYmd(new Date()).slice(0, 7);
+      const activeM = appState.activeMember !== 'ALL' ? appState.activeMember : (appState.members[0] || 'Utama');
+      const cfg = getMemberSubBudgetConfig(activeM);
+      const slots = getMonthSubPeriods(ym, cfg.splitMode === 'biweekly' ? 'biweekly' : 'weekly');
+      const key = document.getElementById('filterWeekSlot').value;
+      return slots.find(s => s.key === key) || slots[0];
     }
 
     function matchesSelectedPeriod(dateStr) {
       const d = String(dateStr || '').slice(0, 10);
       const pType = document.getElementById('reportPeriodType').value;
       if (pType === 'ALL') return true;
-      if (pType === 'DAILY') {
-        const dayVal = document.getElementById('filterDay').value;
-        return !dayVal || d === dayVal;
+      if (pType === 'MONTHLY') {
+        const monthVal = document.getElementById('filterMonth').value;
+        return !monthVal || d.startsWith(monthVal);
       }
-      if (pType === 'WEEKLY') {
-        const wStart = document.getElementById('filterWeekStart').value;
-        if (!wStart) return true;
-        const wEnd = addDaysYmd(wStart, 6);
-        return d >= wStart && d <= wEnd;
+      if (pType === 'MONTH_WEEK') {
+        const slot = getSelectedWeekSlotObject();
+        if (!slot) return true;
+        return d >= slot.startDate && d <= slot.endDate;
       }
       if (pType === 'RANGE') {
         const startVal = document.getElementById('filterStartDate').value;
@@ -1059,9 +1423,9 @@
         if (endVal && d > endVal) return false;
         return true;
       }
-      if (pType === 'MONTHLY') {
-        const monthVal = document.getElementById('filterMonth').value;
-        return !monthVal || d.startsWith(monthVal);
+      if (pType === 'DAILY') {
+        const dayVal = document.getElementById('filterDay').value;
+        return !dayVal || d === dayVal;
       }
       if (pType === 'YEARLY') {
         const yearVal = document.getElementById('filterYear').value;
@@ -1072,31 +1436,30 @@
 
     function getActivePeriodInfo() {
       const pType = document.getElementById('reportPeriodType').value;
-      if (pType === 'DAILY') {
-        const dayVal = document.getElementById('filterDay').value;
+      if (pType === 'MONTHLY') {
+        const m = document.getElementById('filterMonth').value;
         return {
-          label: dayVal ? `Harian (${formatDateIndo(dayVal)})` : 'Harian',
-          fileSlug: dayVal ? `Harian_${dayVal}` : 'Harian'
+          label: m ? `Bulanan (${formatMonthIndo(m)})` : 'Bulanan',
+          fileSlug: m ? `Bulanan_${m}` : 'Bulanan'
         };
       }
-      if (pType === 'WEEKLY') {
-        const wStart = document.getElementById('filterWeekStart').value;
-        if (wStart) {
-          const wEnd = addDaysYmd(wStart, 6);
+      if (pType === 'MONTH_WEEK') {
+        const m = document.getElementById('filterMonth').value;
+        const slot = getSelectedWeekSlotObject();
+        if (slot) {
           return {
-            label: `Mingguan (${formatDateIndo(wStart)} s/d ${formatDateIndo(wEnd)} • 7 Hari)`,
-            fileSlug: `Mingguan_${wStart}_sd_${wEnd}`
+            label: `${slot.shortLabel} — ${formatMonthIndo(m)} (${formatDateIndo(slot.startDate)} s/d ${formatDateIndo(slot.endDate)})`,
+            fileSlug: `${m}_${slot.key}`
           };
         }
-        return { label: 'Mingguan', fileSlug: 'Mingguan' };
+        return { label: 'Per Minggu', fileSlug: 'Per_Minggu' };
       }
       if (pType === 'RANGE') {
         const s = document.getElementById('filterStartDate').value;
         const e = document.getElementById('filterEndDate').value;
         if (s && e) {
-          const days = e >= s ? diffDaysInclusive(s, e) : 0;
           return {
-            label: `Rentang Tanggal (${formatDateIndo(s)} s/d ${formatDateIndo(e)}${days ? ` • ${days} Hari` : ''})`,
+            label: `Rentang Tanggal (${formatDateIndo(s)} s/d ${formatDateIndo(e)})`,
             fileSlug: `Rentang_${s}_sd_${e}`
           };
         }
@@ -1104,11 +1467,11 @@
         if (e) return { label: `Sampai ${formatDateIndo(e)}`, fileSlug: `Sampai_${e}` };
         return { label: 'Rentang Tanggal', fileSlug: 'Rentang_Tanggal' };
       }
-      if (pType === 'MONTHLY') {
-        const m = document.getElementById('filterMonth').value;
+      if (pType === 'DAILY') {
+        const dayVal = document.getElementById('filterDay').value;
         return {
-          label: m ? `Bulanan (${formatMonthIndo(m)})` : 'Bulanan',
-          fileSlug: m ? `Bulanan_${m}` : 'Bulanan'
+          label: dayVal ? `Harian (${formatDateIndo(dayVal)})` : 'Harian',
+          fileSlug: dayVal ? `Harian_${dayVal}` : 'Harian'
         };
       }
       if (pType === 'YEARLY') {
@@ -1122,7 +1485,16 @@
     }
 
     document.getElementById('reportPeriodType').addEventListener('change', () => {
+      if (document.getElementById('reportPeriodType').value === 'MONTH_WEEK') {
+        populateWeekSlotDropdown();
+      }
       syncPeriodInputsVisibility();
+      renderDashboard();
+    });
+
+    document.getElementById('filterMonth').addEventListener('change', () => {
+      populateWeekSlotDropdown();
+      updateQuickBudgetVisibilityAndPreview();
       renderDashboard();
     });
 
@@ -1194,10 +1566,10 @@
           wishlists = data.wishlists || [];
           if (data.settings && Object.keys(data.settings).length > 0) {
             const localMeta = appState.wishlistMeta || {};
-            const localBudgetCfgs = appState.memberBudgetConfigs || {};
+            const localSubBudgets = appState.memberSubBudgets || {};
             appState = { ...appState, ...data.settings };
             appState.wishlistMeta = { ...localMeta, ...(data.settings.wishlistMeta || {}) };
-            appState.memberBudgetConfigs = { ...localBudgetCfgs, ...(data.settings.memberBudgetConfigs || {}) };
+            appState.memberSubBudgets = { ...localSubBudgets, ...(data.settings.memberSubBudgets || {}) };
           }
           if (!Array.isArray(appState.deletedMembers)) {
             appState.deletedMembers = [];
@@ -1215,6 +1587,7 @@
           }
           saveLocalState();
           populateYearDropdown();
+          populateWeekSlotDropdown();
           renderMemberDropdowns();
           renderCategories();
           renderDashboard();
@@ -1232,6 +1605,7 @@
 
     function renderMemberDropdowns() {
       const switcher = document.getElementById('memberSwitcher');
+      const qbMember = document.getElementById('qbMember');
       const txMember = document.getElementById('txMember');
       const savMember = document.getElementById('savMember');
       const wlMember = document.getElementById('wlMember');
@@ -1257,8 +1631,9 @@
 
       switcher.value = appState.activeMember || 'ALL';
 
-      [txMember, savMember, wlMember].forEach(sel => {
+      [qbMember, txMember, savMember, wlMember].forEach(sel => {
         if (!sel) return;
+        const prev = sel.value;
         sel.innerHTML = '';
         appState.members.forEach(m => {
           const o = document.createElement('option');
@@ -1268,13 +1643,18 @@
         });
         if (appState.activeMember !== 'ALL' && appState.members.includes(appState.activeMember)) {
           sel.value = appState.activeMember;
+        } else if (prev && appState.members.includes(prev)) {
+          sel.value = prev;
         }
       });
+
+      syncQuickBudgetInputs();
     }
 
     function selectMember(memberName) {
       appState.activeMember = memberName;
       saveLocalState();
+      populateWeekSlotDropdown();
       renderMemberDropdowns();
       renderDashboard();
     }
@@ -1295,8 +1675,8 @@
 
     function openAddMemberModal() {
       document.getElementById('newMemberName').value = '';
-      document.getElementById('newMemberBudgetPeriod').value = appState.defaultBudgetPeriod || 'monthly';
-      document.getElementById('newMemberBudget').value = (appState.defaultBudget || 5000000).toLocaleString('id-ID');
+      document.getElementById('newMemberBudget').value = (appState.defaultBudget || 2000000).toLocaleString('id-ID');
+      document.getElementById('newMemberSplitMode').value = 'monthly';
       document.getElementById('addMemberModal').classList.remove('hidden');
     }
 
@@ -1305,15 +1685,15 @@
       if (!e.target.reportValidity()) return;
 
       const name = document.getElementById('newMemberName').value.trim();
-      const period = document.getElementById('newMemberBudgetPeriod').value || 'monthly';
       const budget = parseNum(document.getElementById('newMemberBudget').value);
+      const splitMode = document.getElementById('newMemberSplitMode').value || 'monthly';
       if (!name) {
         alert('Nama anggota (*) wajib diisi.');
         document.getElementById('newMemberName').focus();
         return;
       }
       if (!budget || budget <= 0) {
-        alert('Nominal gaji / batas anggaran (*) wajib diisi dan lebih dari Rp 0.');
+        alert('Gaji bulanan (*) wajib diisi dan lebih dari Rp 0.');
         document.getElementById('newMemberBudget').focus();
         return;
       }
@@ -1324,11 +1704,18 @@
       appState.deletedMembers = (appState.deletedMembers || []).filter(m => m !== name);
       appState.memberBudgets = appState.memberBudgets || {};
       appState.memberBudgets[name] = budget;
-      appState.memberBudgetConfigs = appState.memberBudgetConfigs || {};
-      appState.memberBudgetConfigs[name] = { period, amount: budget };
+      appState.memberSubBudgets = appState.memberSubBudgets || {};
+      appState.memberSubBudgets[name] = {
+        monthlySalary: budget,
+        splitMode,
+        subRateType: 'equal',
+        customRate: 350000,
+        weekOverrides: {}
+      };
       appState.activeMember = name;
 
       saveLocalState();
+      populateWeekSlotDropdown();
       renderMemberDropdowns();
       renderDashboard();
       closeModal('addMemberModal');
@@ -1388,10 +1775,10 @@
         appState.memberBudgets[newName] = appState.memberBudgets[oldName];
         delete appState.memberBudgets[oldName];
       }
-      appState.memberBudgetConfigs = appState.memberBudgetConfigs || {};
-      if (appState.memberBudgetConfigs[oldName] !== undefined) {
-        appState.memberBudgetConfigs[newName] = appState.memberBudgetConfigs[oldName];
-        delete appState.memberBudgetConfigs[oldName];
+      appState.memberSubBudgets = appState.memberSubBudgets || {};
+      if (appState.memberSubBudgets[oldName] !== undefined) {
+        appState.memberSubBudgets[newName] = appState.memberSubBudgets[oldName];
+        delete appState.memberSubBudgets[oldName];
       }
       if (appState.activeMember === oldName) {
         appState.activeMember = newName;
@@ -1460,6 +1847,109 @@
       });
     }
 
+    function renderWeeklyAllocationCards(isAll, activeYm) {
+      const box = document.getElementById('weeklyAllocationBox');
+      const grid = document.getElementById('weeklyCardsGrid');
+      const badge = document.getElementById('weeklyMonthBadge');
+      const summaryEl = document.getElementById('weeklyAllocationSummary');
+
+      const targetMembers = isAll ? appState.members : [appState.activeMember];
+      const anySubSplit = targetMembers.some(m => getMemberSubBudgetConfig(m).splitMode !== 'monthly');
+
+      if (!anySubSplit) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      const primaryMember = isAll ? (appState.members[0] || 'Utama') : appState.activeMember;
+      const primaryCfg = getMemberSubBudgetConfig(primaryMember);
+      const primaryMode = primaryCfg.splitMode === 'biweekly' ? 'biweekly' : 'weekly';
+      const slotsTemplate = getMonthSubPeriods(activeYm, primaryMode);
+      const unitWord = primaryMode === 'biweekly' ? 'Periode 2-Mingguan' : 'Minggu';
+
+      badge.textContent = `${formatMonthIndo(activeYm)} (${slotsTemplate.length} ${unitWord})`;
+
+      let totalMonthlySalary = 0;
+      let totalAllocatedAll = 0;
+      let totalMonthSpent = 0;
+
+      targetMembers.forEach(m => {
+        const bd = getMemberMonthlyBreakdown(m, activeYm);
+        totalMonthlySalary += bd.salary;
+        totalAllocatedAll += bd.totalAllocated;
+        transactions.forEach(t => {
+          if ((t.member || 'Utama') === m && t.type === 'Kredit' && String(t.date || '').startsWith(activeYm)) {
+            totalMonthSpent += t.amount;
+          }
+        });
+      });
+
+      const unallocated = totalMonthlySalary - totalAllocatedAll;
+      const sisaGajiBulanan = totalMonthlySalary - totalMonthSpent;
+      summaryEl.innerHTML = `Total Gaji: <strong>${fmtRp(totalMonthlySalary)}</strong> &bull; Total Alokasi: <strong>${fmtRp(totalAllocatedAll)}</strong> &bull; Cadangan Tak Teralokasi: <strong class="${unallocated < 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmtRp(unallocated)}</strong> &bull; Sisa Gaji Bulan Ini: <strong class="${sisaGajiBulanan < 0 ? 'text-rose-600' : 'text-sky-600'}">${fmtRp(sisaGajiBulanan)}</strong>`;
+
+      const pType = document.getElementById('reportPeriodType').value;
+      const selectedWeekKey = pType === 'MONTH_WEEK' ? document.getElementById('filterWeekSlot').value : '';
+
+      grid.className = slotsTemplate.length <= 2
+        ? 'grid grid-cols-1 sm:grid-cols-2 gap-3'
+        : slotsTemplate.length === 4
+          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3'
+          : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3';
+
+      grid.innerHTML = slotsTemplate.map(slot => {
+        let slotBudget = 0;
+        let slotSpent = 0;
+        let isCustomSlot = false;
+
+        targetMembers.forEach(m => {
+          const bd = getMemberMonthlyBreakdown(m, activeYm);
+          const matchingSlot = bd.slots.find(s => s.key === slot.key) || bd.slots[0];
+          if (matchingSlot) {
+            slotBudget += matchingSlot.budget;
+            if (matchingSlot.isCustomSlot) isCustomSlot = true;
+          }
+          transactions.forEach(t => {
+            const d = String(t.date || '').slice(0, 10);
+            if ((t.member || 'Utama') === m && t.type === 'Kredit' && d >= slot.startDate && d <= slot.endDate) {
+              slotSpent += t.amount;
+            }
+          });
+        });
+
+        const slotRemain = slotBudget - slotSpent;
+        const pct = slotBudget > 0 ? Math.min(100, Math.round((slotSpent / slotBudget) * 100)) : 0;
+        const isSelected = selectedWeekKey === slot.key;
+
+        const editBtnHtml = !isAll
+          ? `<button type="button" onclick="event.stopPropagation(); editSingleWeekBudget('${appState.activeMember.replace(/'/g, "\\'")}', '${activeYm}::${slot.key}', ${slotBudget}, '${slot.shortLabel}')" title="Ubah nominal budget khusus ${slot.shortLabel}"
+              class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+              Ubah
+            </button>`
+          : '';
+
+        return `
+          <div onclick="selectMonthWeekPeriod('${slot.key}')"
+            class="cursor-pointer rounded-xl border p-3.5 transition ${isSelected ? 'border-sky-500 ring-2 ring-sky-500/20 bg-sky-50/60 dark:bg-sky-950/40' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 hover:border-sky-300'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${slot.shortLabel}</span>
+              <span class="text-[10px] font-medium text-slate-500">${formatShortRange(slot.startDate, slot.endDate)}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-1 mt-1.5">
+              <span class="text-sm font-bold tabular-nums ${slotRemain < 0 ? 'text-rose-600' : 'text-sky-600 dark:text-sky-400'}">${fmtRp(slotRemain)}</span>
+              ${editBtnHtml}
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">Jatah: ${fmtRp(slotBudget)}${isCustomSlot ? ' *' : ''}</p>
+            <p class="text-[11px] text-rose-500 tabular-nums">Terpakai: ${fmtRp(slotSpent)} (${pct}%)</p>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div class="h-full rounded-full ${pct >= 90 ? 'bg-rose-600' : pct >= 70 ? 'bg-amber-500' : 'bg-sky-600'}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderDashboard() {
       document.getElementById('workspaceTitle').textContent = appState.workspaceName || 'Debit Kredit';
       const isAll = appState.activeMember === 'ALL';
@@ -1469,16 +1959,18 @@
       document.getElementById('reportHeading').textContent = `Ringkasan Keuangan — ${activeLabel}`;
 
       const quickAllBtn = document.getElementById('quickAllBtn');
-      if (isAll) {
-        quickAllBtn.classList.add('hidden');
-      } else {
-        quickAllBtn.classList.remove('hidden');
-      }
+      if (isAll) quickAllBtn.classList.add('hidden');
+      else quickAllBtn.classList.remove('hidden');
 
       const periodInfo = getActivePeriodInfo();
       document.getElementById('reportPeriodLabel').textContent = `Periode: ${periodInfo.label}`;
+      document.getElementById('txFormContextHint').textContent = `Periode Aktif: ${periodInfo.label}`;
+      updateQuickBudgetVisibilityAndPreview();
 
-      // Hitung KPI Kas Utama sesuai rentang tanggal / periode terpilih
+      const activeYm = document.getElementById('filterMonth').value || toYmd(new Date()).slice(0, 7);
+      renderWeeklyAllocationCards(isAll, activeYm);
+
+      // Hitung KPI Kas Utama sesuai periode terpilih
       const list = getFilteredTransactions(false);
       let totalDebit = 0, totalKredit = 0, debitCount = 0, kreditCount = 0;
 
@@ -1514,33 +2006,57 @@
       document.getElementById('kpiSavingsSub').textContent = `Setor ${fmtRp(totalSetor)} • Tarik ${fmtRp(totalTarik)}`;
       document.getElementById('sectionSavingsTotal').textContent = fmtRp(netSavings);
 
-      // Hitung Batas Anggaran (Harian / Mingguan / Bulanan disesuaikan dengan periode terpilih)
+      // Hitung Sisa Anggaran (Per Minggu jika mode MONTH_WEEK, atau Bulanan/Tahunan sesuai periode)
+      const pType = document.getElementById('reportPeriodType').value;
+      const targetMembers = isAll ? appState.members : [appState.activeMember];
       let budgetLimit = 0;
-      let modeBadgeText = 'Gabungan';
-      if (isAll) {
-        const modesSet = new Set();
-        appState.members.forEach(m => {
-          const res = computeBudgetForActivePeriod(m);
-          budgetLimit += res.limit;
-          modesSet.add(PERIOD_LABELS[res.cfg.period] || 'Bulanan');
+      let totalMonthlySalaryAll = 0;
+      let totalMonthKreditAll = 0;
+      let badgeText = 'Bulanan';
+
+      targetMembers.forEach(m => {
+        const bd = getMemberMonthlyBreakdown(m, activeYm);
+        totalMonthlySalaryAll += bd.salary;
+        transactions.forEach(t => {
+          if ((t.member || 'Utama') === m && t.type === 'Kredit' && String(t.date || '').startsWith(activeYm)) {
+            totalMonthKreditAll += t.amount;
+          }
         });
-        modeBadgeText = modesSet.size === 1 ? Array.from(modesSet)[0] : 'Campuran';
+
+        if (pType === 'MONTH_WEEK') {
+          const wKey = document.getElementById('filterWeekSlot').value;
+          const slot = bd.slots.find(s => s.key === wKey) || bd.slots[0];
+          budgetLimit += slot ? slot.budget : bd.salary;
+        } else if (pType === 'YEARLY') {
+          budgetLimit += bd.salary * 12;
+        } else {
+          budgetLimit += bd.salary;
+        }
+      });
+
+      if (pType === 'MONTH_WEEK') {
+        const slot = getSelectedWeekSlotObject();
+        badgeText = slot ? slot.shortLabel : 'Mingguan';
+        document.getElementById('kpiBudgetTitle').textContent = `Sisa ${badgeText}`;
       } else {
-        const res = computeBudgetForActivePeriod(appState.activeMember);
-        budgetLimit = res.limit;
-        modeBadgeText = `${PERIOD_LABELS[res.cfg.period] || 'Bulanan'} (${fmtRp(res.cfg.amount)})`;
+        badgeText = pType === 'YEARLY' ? 'Tahunan' : 'Bulanan';
+        document.getElementById('kpiBudgetTitle').textContent = 'Sisa Anggaran';
       }
 
       const remain = budgetLimit - totalKredit;
       const pct = budgetLimit > 0 ? Math.min(100, Math.round((totalKredit / budgetLimit) * 100)) : 0;
-      document.getElementById('budgetModePill').textContent = modeBadgeText;
+      const sisaGajiBulanIni = totalMonthlySalaryAll - totalMonthKreditAll;
+
+      document.getElementById('budgetModePill').textContent = badgeText;
       document.getElementById('kpiBudgetRemain').textContent = fmtRp(remain);
       document.getElementById('kpiBudgetSub').textContent = `Batas: ${fmtRp(budgetLimit)} (${pct}% terpakai)`;
+      document.getElementById('kpiMonthlyAnchorSub').textContent = `Sisa Gaji Bulan Ini: ${fmtRp(sisaGajiBulanIni)} / ${fmtRp(totalMonthlySalaryAll)}`;
+
       const bar = document.getElementById('budgetBar');
       bar.style.width = `${pct}%`;
       bar.className = `h-full rounded-full transition-all ${pct >= 90 ? 'bg-rose-600' : pct >= 70 ? 'bg-amber-500' : 'bg-sky-600'}`;
 
-      renderMemberSummarySection(isAll);
+      renderMemberSummarySection(isAll, activeYm, pType);
       renderSavingsSection(savList);
       renderTable(list);
       renderCharts(list, totalKredit);
@@ -1606,7 +2122,7 @@
       }).join('');
     }
 
-    function renderMemberSummarySection(isAll) {
+    function renderMemberSummarySection(isAll, activeYm, pType) {
       const section = document.getElementById('memberSummarySection');
       if (!isAll) {
         section.classList.add('hidden');
@@ -1631,10 +2147,18 @@
         mSav.forEach(s => s.type === 'Tarik' ? mTarik += s.amount : mSetor += s.amount);
         const mNetSav = mSetor - mTarik;
 
-        const budgetCalc = computeBudgetForActivePeriod(memberName);
-        const mBudget = budgetCalc.limit;
+        const bd = getMemberMonthlyBreakdown(memberName, activeYm);
+        let mBudget = bd.salary;
+        if (pType === 'MONTH_WEEK') {
+          const wKey = document.getElementById('filterWeekSlot').value;
+          const slot = bd.slots.find(s => s.key === wKey) || bd.slots[0];
+          mBudget = slot ? slot.budget : bd.salary;
+        } else if (pType === 'YEARLY') {
+          mBudget = bd.salary * 12;
+        }
+
         const mRemain = mBudget - mKredit;
-        const schemeLabel = `${PERIOD_LABELS[budgetCalc.cfg.period] || 'Bulanan'} (${fmtRp(budgetCalc.cfg.amount)})`;
+        const schemeLabel = `${fmtRp(bd.salary)} • ${SPLIT_LABELS[bd.cfg.splitMode] || 'Utuh Bulanan'}`;
 
         grandDebit += mDebit;
         grandKredit += mKredit;
@@ -1713,7 +2237,7 @@
 
     function renderCharts(list, totalKredit) {
       const pType = document.getElementById('reportPeriodType').value;
-      const useDailyAxis = ['DAILY', 'WEEKLY', 'RANGE'].includes(pType);
+      const useDailyAxis = ['DAILY', 'MONTH_WEEK', 'RANGE'].includes(pType);
       const bucketMap = {};
       const catMap = {};
 
@@ -2089,12 +2613,11 @@
       }
     }
 
-    // PENGATURAN & MANAJEMEN ANGGOTA (SATU-SATUNYA TEMPAT UBAH NAMA & PENGATURAN KHUSUS)
+    // PENGATURAN & MANAJEMEN ANGGOTA
     function openSettingsModal() {
       document.getElementById('setWorkspaceName').value = appState.workspaceName || 'Debit Kredit';
       document.getElementById('setTheme').value = appState.theme || 'light';
-      document.getElementById('setDefaultBudgetPeriod').value = appState.defaultBudgetPeriod || 'monthly';
-      document.getElementById('setDefaultBudget').value = (appState.defaultBudget || 5000000).toLocaleString('id-ID');
+      document.getElementById('setDefaultBudget').value = (appState.defaultBudget || 2000000).toLocaleString('id-ID');
       document.getElementById('setNewPin').value = '';
       renderMemberSettingsList();
 
@@ -2109,7 +2632,7 @@
     function renderMemberSettingsList() {
       const container = document.getElementById('memberSettingsList');
       container.innerHTML = appState.members.map(m => {
-        const cfg = getMemberBudgetConfig(m);
+        const cfg = getMemberSubBudgetConfig(m);
         const safeName = m.replace(/'/g, "\\'");
         return `
           <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg">
@@ -2120,13 +2643,13 @@
                 Ganti Nama
               </button>
             </div>
-            <select data-member-period="${escAttr(m)}" title="Skema gaji/anggaran ${escAttr(m)}"
+            <select data-member-split="${escAttr(m)}" title="Pembagian sub-budget ${escAttr(m)}"
               class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-medium">
-              <option value="daily" ${cfg.period === 'daily' ? 'selected' : ''}>Harian</option>
-              <option value="weekly" ${cfg.period === 'weekly' ? 'selected' : ''}>Mingguan</option>
-              <option value="monthly" ${cfg.period === 'monthly' ? 'selected' : ''}>Bulanan</option>
+              <option value="monthly" ${cfg.splitMode === 'monthly' ? 'selected' : ''}>Utuh Bulanan</option>
+              <option value="weekly" ${cfg.splitMode === 'weekly' ? 'selected' : ''}>Mingguan</option>
+              <option value="biweekly" ${cfg.splitMode === 'biweekly' ? 'selected' : ''}>2 Minggu</option>
             </select>
-            <input type="text" inputmode="numeric" data-member-budget="${escAttr(m)}" value="${cfg.amount.toLocaleString('id-ID')}" title="Nominal gaji/anggaran ${escAttr(m)}"
+            <input type="text" inputmode="numeric" data-member-budget="${escAttr(m)}" value="${cfg.monthlySalary.toLocaleString('id-ID')}" title="Gaji bulanan ${escAttr(m)}"
               class="w-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-right font-semibold tabular-nums" />
             <button type="button" onclick="removeMember('${safeName}')" title="Hapus anggota ${escAttr(m)}"
               class="text-rose-500 hover:text-rose-700 font-bold px-1.5 text-sm">&times;</button>
@@ -2150,8 +2673,8 @@
       if (appState.memberBudgets && appState.memberBudgets[name] !== undefined) {
         delete appState.memberBudgets[name];
       }
-      if (appState.memberBudgetConfigs && appState.memberBudgetConfigs[name] !== undefined) {
-        delete appState.memberBudgetConfigs[name];
+      if (appState.memberSubBudgets && appState.memberSubBudgets[name] !== undefined) {
+        delete appState.memberSubBudgets[name];
       }
       if (appState.activeMember === name) {
         appState.activeMember = 'ALL';
@@ -2194,7 +2717,6 @@
 
     async function saveAllSettings() {
       const wsName = document.getElementById('setWorkspaceName').value.trim();
-      const defPeriod = document.getElementById('setDefaultBudgetPeriod').value || 'monthly';
       const defBudget = parseNum(document.getElementById('setDefaultBudget').value);
       if (!wsName) {
         alert('Nama Aplikasi / Perusahaan (*) wajib diisi.');
@@ -2202,27 +2724,31 @@
         return;
       }
       if (!defBudget || defBudget <= 0) {
-        alert('Anggaran Default (*) wajib diisi dan lebih dari Rp 0.');
+        alert('Gaji Bulanan Default (*) wajib diisi dan lebih dari Rp 0.');
         document.getElementById('setDefaultBudget').focus();
         return;
       }
 
       appState.workspaceName = wsName;
       appState.theme = document.getElementById('setTheme').value;
-      appState.defaultBudgetPeriod = defPeriod;
       appState.defaultBudget = defBudget;
 
       appState.memberBudgets = appState.memberBudgets || {};
-      appState.memberBudgetConfigs = appState.memberBudgetConfigs || {};
+      appState.memberSubBudgets = appState.memberSubBudgets || {};
 
       document.querySelectorAll('[data-member-budget]').forEach(inp => {
         const m = inp.getAttribute('data-member-budget');
         const amountVal = parseNum(inp.value) || appState.defaultBudget;
-        const periodSel = document.querySelector(`[data-member-period="${CSS.escape(m)}"]`);
-        const periodVal = periodSel ? periodSel.value : defPeriod;
+        const splitSel = document.querySelector(`[data-member-split="${CSS.escape(m)}"]`);
+        const splitVal = splitSel ? splitSel.value : 'monthly';
+        const prevCfg = getMemberSubBudgetConfig(m);
 
         appState.memberBudgets[m] = amountVal;
-        appState.memberBudgetConfigs[m] = { period: periodVal, amount: amountVal };
+        appState.memberSubBudgets[m] = {
+          ...prevCfg,
+          monthlySalary: amountVal,
+          splitMode: splitVal
+        };
       });
 
       const newPin = document.getElementById('setNewPin').value.trim();
@@ -2242,6 +2768,7 @@
 
       applyTheme(appState.theme);
       saveLocalState();
+      populateWeekSlotDropdown();
       renderMemberDropdowns();
       renderDashboard();
       closeModal('settingsModal');
@@ -2257,13 +2784,15 @@
       setSyncStatus('Tersinkron');
     }
 
-    // UNDUH EXCEL (CSV) SESUAI RENTANG TANGGAL & ANGGOTA TERPILIH
+    // UNDUH EXCEL (CSV) SESUAI PERIODE & ANGGOTA TERPILIH
     function exportCSV() {
       const isAll = appState.activeMember === 'ALL';
       const list = getFilteredTransactions(false);
       const savList = getFilteredSavings(false);
       const memberLabel = isAll ? 'Semua_Anggota' : appState.activeMember;
       const periodInfo = getActivePeriodInfo();
+      const activeYm = document.getElementById('filterMonth').value || toYmd(new Date()).slice(0, 7);
+      const pType = document.getElementById('reportPeriodType').value;
 
       let totalD = 0, totalK = 0, totalSetor = 0, totalTarik = 0;
       list.forEach(t => t.type === 'Debit' ? totalD += t.amount : totalK += t.amount);
@@ -2283,7 +2812,7 @@
 
       if (isAll) {
         rows.push(['REKAP KEUANGAN & ANGGARAN PER ANGGOTA']);
-        rows.push(['Nama Anggota', 'Skema Anggaran', 'Tarif Dasar (Rp)', 'Total Debit (Rp)', 'Total Kredit (Rp)', 'Saldo Kas (Rp)', 'Saldo Tabungan (Rp)', 'Batas Anggaran Periode (Rp)', 'Sisa Anggaran (Rp)']);
+        rows.push(['Nama Anggota', 'Gaji Bulanan (Rp)', 'Pembagian Sub-Budget', 'Total Debit (Rp)', 'Total Kredit (Rp)', 'Saldo Kas (Rp)', 'Saldo Tabungan (Rp)', 'Batas Periode (Rp)', 'Sisa Anggaran (Rp)']);
         appState.members.forEach(m => {
           const mTx = list.filter(t => (t.member || 'Utama') === m);
           let md = 0, mk = 0;
@@ -2293,12 +2822,20 @@
           let ms = 0, mt = 0;
           mSav.forEach(s => s.type === 'Tarik' ? mt += s.amount : ms += s.amount);
 
-          const bCalc = computeBudgetForActivePeriod(m);
-          const mb = bCalc.limit;
+          const bd = getMemberMonthlyBreakdown(m, activeYm);
+          let mb = bd.salary;
+          if (pType === 'MONTH_WEEK') {
+            const wKey = document.getElementById('filterWeekSlot').value;
+            const slot = bd.slots.find(s => s.key === wKey) || bd.slots[0];
+            mb = slot ? slot.budget : bd.salary;
+          } else if (pType === 'YEARLY') {
+            mb = bd.salary * 12;
+          }
+
           rows.push([
             m,
-            PERIOD_LABELS[bCalc.cfg.period] || 'Bulanan',
-            bCalc.cfg.amount.toLocaleString('id-ID'),
+            bd.salary.toLocaleString('id-ID'),
+            SPLIT_LABELS[bd.cfg.splitMode] || 'Utuh Bulanan',
             md.toLocaleString('id-ID'),
             mk.toLocaleString('id-ID'),
             (md - mk).toLocaleString('id-ID'),
@@ -2359,27 +2896,23 @@
       document.getElementById(id).classList.add('hidden');
     }
 
-    ['filterDay', 'filterWeekStart', 'filterStartDate', 'filterEndDate', 'filterMonth', 'filterYear', 'filterType', 'searchTx'].forEach(id => {
+    ['filterWeekSlot', 'filterDay', 'filterStartDate', 'filterEndDate', 'filterYear', 'filterType', 'searchTx'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderDashboard);
     });
 
     // INISIALISASI AWAL
     loadLocalState();
-    const todayObj = new Date();
-    const todayStr = toYmd(todayObj);
+    const todayStr = toYmd(new Date());
     const currentMonthStr = todayStr.slice(0, 7);
-    const dayOfWeek = todayObj.getDay();
-    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const mondayStr = addDaysYmd(todayStr, mondayOffset);
 
     document.getElementById('txDate').value = todayStr;
     document.getElementById('savDate').value = todayStr;
     document.getElementById('filterDay').value = todayStr;
-    document.getElementById('filterWeekStart').value = mondayStr;
     document.getElementById('filterStartDate').value = `${currentMonthStr}-01`;
     document.getElementById('filterEndDate').value = todayStr;
     document.getElementById('filterMonth').value = currentMonthStr;
     populateYearDropdown();
+    populateWeekSlotDropdown();
     syncPeriodInputsVisibility();
   </script>
 </body>
